@@ -195,6 +195,74 @@ industry keeps making lifetimes shorter:
 
 At 47 days, renewing by hand is no longer realistic. Renewal has to be automated.
 
+## Let's Encrypt
+
+**Let's Encrypt** is a certification authority (CA) that gives certificates away for free,
+and no person is involved in issuing them. A nonprofit, the Internet Security Research
+Group (ISRG), started it in 2015.
+
+Before then, a certificate cost money and took a person filling out forms, so many sites
+skipped it. Today Let's Encrypt is the largest CA on the web, with certificates for
+hundreds of millions of sites.
+
+Free mattered. Automatic mattered more.
+
+## ACME: a protocol for asking a CA
+
+Your server talks to Let's Encrypt with ACME, the Automatic Certificate Management
+Environment (RFC 8555).
+
+1. The client makes an account, which is just a key pair.
+2. It asks for a certificate for a list of names, like `example.com`.
+3. For each name, the CA hands back a **challenge**: prove you control this name.
+4. The client meets the challenge, and the CA checks it from several places on the
+   internet.
+5. The client sends a certificate signing request, and the CA signs it.
+
+No email, no phone call, no human. The whole thing takes a few seconds.
+
+## Three ways to prove you control a name
+
+| Challenge | The client... | The CA checks... |
+| --------- | ------------- | ---------------- |
+| HTTP-01 | puts a token in a file on the web server | `http://<name>/.well-known/acme-challenge/<token>` on port 80 |
+| DNS-01 | puts a token in a Domain Name System (DNS) TXT record | `_acme-challenge.<name>` |
+| TLS-ALPN-01 | answers a special TLS handshake | port 443 |
+
+Wildcard certificates (`*.example.com`) need DNS-01, because no single web server
+can speak for every name under a domain.
+
+The CA checks from several networks at once, so Trudy has to fool all of them, not
+just the one path she sits on.
+
+## What the certificate actually proves
+
+A Let's Encrypt certificate is **domain validated**. It proves that whoever asked
+controlled the name at that moment. It says nothing about who they are.
+
+A phishing site at `boisestate-login.example` can get a valid certificate in seconds,
+and the padlock will show up. The padlock means "encrypted to the owner of this name",
+not "safe".
+
+Every certificate Let's Encrypt issues goes into a public Certificate Transparency log.
+Search your own domain at `crt.sh` to see every certificate anyone has ever been issued
+for it.
+
+## Certbot on a real server
+
+Certbot is the ACME client most people start with.
+
+```bash
+sudo certbot --nginx -d example.com -d www.example.com
+```
+
+That one command runs the challenge, gets the certificate and rewrites the nginx config
+to use it. It also installs a timer that runs `certbot renew` twice a day and replaces
+any certificate close to expiring.
+
+Certificates last 90 days, and Let's Encrypt is moving to 45. The point is that nobody
+ever renews by hand, so a short lifetime costs nothing.
+
 ## Turning the checks off
 
 Every TLS library lets you skip verification: `curl -k`, `verify=False` in
@@ -245,14 +313,3 @@ Are you sure you want to continue connecting (yes/no/[fingerprint])?
 ```
 
 You typed `yes`. Today we work out what that `yes` meant.
-
-## Today
-
-Every piece of this is visible from Onyx: a hash, a MAC, Boise State's certificate
-chain, and four broken certificates on a test site built to fail.
-
-```bash
-ssh onyx
-```
-
-Grab a worksheet. We predict first, then we look.
