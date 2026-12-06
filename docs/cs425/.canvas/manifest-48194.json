@@ -469,6 +469,26 @@
       },
       "title": "X1 - Midterm Alternative: Anatomy of a Page Load"
     },
+    "assignments/x2-secure-connection.md": {
+      "canvas_id": "1856300",
+      "extra": {},
+      "kind": "assignment",
+      "page_url": "",
+      "synced": {
+        "at": "2026-12-06T23:38:10.164Z",
+        "canvas": {
+          "body": "8aefdc2728a44402",
+          "rubric": "f87ca839432740b2",
+          "settings": "f3f770dd584e0d9e"
+        },
+        "repo": {
+          "body": "0682f6bebe247b2e",
+          "rubric": "f87ca839432740b2",
+          "settings": "f3f770dd584e0d9e"
+        }
+      },
+      "title": "X2 - Final Alternative: Anatomy of a Secure Connection"
+    },
     "extra-credit/ec-evaluation.md": {
       "canvas_id": "1810605",
       "extra": {},
