@@ -21,7 +21,7 @@ handshake, the TLS handshake, the wait for the first byte, and the transfer. It
 also prints the certificate chain the server sent and whether it checked out. Then
 you run it from three networks against servers in Boise, Utah, California, New
 York, Germany and Japan, trace the autonomous systems your packets cross, read
-your own Wi-Fi link, and explain the numbers using the textbook.
+your laptop's own link, and explain the numbers using the textbook.
 
 If you did [X1](x1-page-load.md), this will feel familiar on purpose. `tlsload`
 is `pageload` with TLS added, so you are welcome to start your agent from your X1
@@ -98,10 +98,9 @@ and then tell whether what it gave you is actually correct.
 
 You need the same three **vantage points** as X1:
 
-1. **Your laptop, on Wi-Fi.** Questions 9 and 10 are about your wireless link,
-   so run the laptop measurements over Wi-Fi, not a cable. A Mac is fine as it is,
-   and on Windows use WSL. If your laptop has no Wi-Fi at all, email me before
-   you start.
+1. **Your laptop**, on the network you normally use, Wi-Fi or a cable, whichever
+   you have. Questions 1, 9 and 10 ask about that link either way, so say in your
+   report which one it was. A Mac is fine as it is, and on Windows use WSL.
 2. **Onyx**, which is on campus in Boise.
 3. **A GitHub Codespace**, which runs in a Microsoft data center somewhere.
 
@@ -248,7 +247,8 @@ Predict the following. A wrong prediction costs you nothing, a missing one does.
    time should compare with the connect time to Japan.
 2. How many different autonomous systems your packets cross from Onyx to Japan.
 3. Which of the five `badssl.com` hosts in Task 4 `tlsload` will refuse, and why.
-4. Your Wi-Fi link has a transmit rate. Whether the 13 MB download from Utah to
+4. Your laptop's link has a rate: the transmit rate on Wi-Fi, or the link speed
+   on a cable. Whether the 13 MB download from Utah to
    your laptop will run faster or slower than that rate, and by roughly how much.
 5. Whether `www.boisestate.edu` hands the same certificate chain to all three
    vantage points.
@@ -292,10 +292,11 @@ https://revoked.badssl.com/
   and time in UTC (`date -u`), `hostname`, `uname -a`, the short git commit of the
   code being run (`git rev-parse --short HEAD`), `openssl version`, the IPv4
   addresses and prefixes of the interfaces (`ip -4 addr`), the default route
-  (`ip route`), and the neighbor table (`ip neigh`). On the laptop, add the Wi-Fi
-  link: the 802.11 standard, band, channel and width, signal, noise, and transmit
-  rate. Each operating system shows those with a different command (on a Mac,
-  `system_profiler SPAirPortDataType` has all of them), so have your agent find
+  (`ip route`), and the neighbor table (`ip neigh`). On the laptop, add the link it is
+  using. On Wi-Fi that is the 802.11 standard, band, channel and width, signal,
+  noise, and transmit rate. On a cable it is the Ethernet link speed and duplex.
+  Each operating system shows those with a different command (on a Mac,
+  `system_profiler SPAirPortDataType` has the Wi-Fi ones), so have your agent find
   yours. If a command is not there, have your agent find the one that shows the
   same thing.
 - **Run these sections, in this order,** each one starting with a marker line such
@@ -373,11 +374,13 @@ right size for most questions.
 ### Looking back - Chapters 1 through 4
 
 1. **Encapsulation.** Take one full-sized segment of the `Packages.gz` download
-   from Utah as it arrives at your laptop over Wi-Fi. Draw the stack of headers
-   around the file's bytes, from the 802.11 frame on the outside down to the TLS
-   record on the inside, with the size of each header and trailer. Assume an MSS
-   of 1,460 bytes and 12 bytes of TCP options. What fraction of the bytes on the
-   air is the file itself? (sections 1.5, 3.5, 7.3 and 8.6)
+   from Utah as it arrives at your laptop. Draw the stack of headers around the
+   file's bytes, from the link layer frame on the outside down to the TLS record on
+   the inside, with the size of each header and trailer. Assume an MSS of 1,460
+   bytes and 12 bytes of TCP options. Draw it for the link your laptop used, then
+   for the other one (an 802.11 frame if you were on a cable, an Ethernet frame if
+   you were on Wi-Fi). What fraction of the bytes on the link is the file itself in
+   each case? (sections 1.5, 3.5, 6.3, 7.3 and 8.6)
 2. **Counting round trips.** Count the round trips `tlsload` spends from the
    start of the DNS lookup to the first byte of the README, and compare that with
    the plain HTTP count from section 2.2 (or your X1 question 9). Then, using your
@@ -429,18 +432,20 @@ right size for most questions.
    TLS, and say what each one covers, whether it is checked at every hop or only
    at the ends, and whether it would catch Trudy changing a byte on purpose. Which
    one is the only one that would, and why? (sections 3.3.2, 4.3.1, 6.2 and 8.3)
-9. **Your Wi-Fi link.** From the header of your laptop's file, give the 802.11
-   standard, the band, the channel and width, the signal and the noise, and the
-   transmit rate. Compute the SNR in dB. How does the transmit rate compare with
-   the throughput of the Utah download, and was your prediction right? Explain the
-   gap using section 7.3: what does 802.11 spend air time on that Ethernet does
-   not?
-10. **Is the radio the bottleneck?** Compare the throughput of both downloads at
-    all three vantage points. Was your Wi-Fi link the bottleneck for Utah? For
+9. **Your laptop's link.** From the header of your laptop's file, give the link
+   it used and its rate. On Wi-Fi, also give the 802.11 standard, the band, the
+   channel and width, the signal and the noise, and compute the SNR in dB. On a
+   cable, give the link speed and duplex. How does that rate compare with the
+   throughput of the Utah download, and was your prediction right? Then, whichever
+   link you had, use section 7.3 to explain what 802.11 spends air time on that
+   full-duplex switched Ethernet does not, and why that means a Wi-Fi link never
+   delivers its transmit rate to TCP.
+10. **Is your link the bottleneck?** Compare the throughput of both downloads at
+    all three vantage points. Was your laptop's link the bottleneck for Utah? For
     Japan? Use the slow start reasoning from X1 question 12, or section 3.7, to
     say what is limiting Japan instead. Section 7.3 also says 802.11 changes its
-    transmit rate as the signal changes. What would that do to a TCP connection
-    if the rate dropped in the middle of the Japan download? (sections 3.7, 7.3)
+    transmit rate as the signal changes. If a laptop on Wi-Fi had its rate drop in
+    the middle of the Japan download, what would that do to the TCP connection? (sections 3.7, 7.3)
 
 ### Chapter 8 - Security
 
@@ -506,7 +511,7 @@ Upload these files directly to the Canvas assignment. Do not zip them.
 | 3 | Measurements are complete: three vantage points, every section, raw output | 15 |
 | 4 | Looking back: encapsulation and counting round trips | 15 |
 | 5 | Chapter 5: who owns your addresses, the AS path, link state and distance vector, anycast | 25 |
-| 6 | Chapters 6 and 7: which addresses change, error checks, the Wi-Fi link, the bottleneck | 25 |
+| 6 | Chapters 6 and 7: which addresses change, error checks, your laptop's link, the bottleneck | 25 |
 | 7 | Chapter 8: the handshake, the cipher suite, the chain, the failures, what TLS leaves visible | 40 |
 | 8 | Catch the agent | 10 |
 
@@ -549,7 +554,9 @@ because each TLS record adds a 5 byte header, a 1 byte content type and a 16 byt
 tag (22 bytes per record of up to 16 KB, so about 2 bytes per segment). That sits
 inside 32 bytes of TCP, 20 of IP, 8 of LLC/SNAP and a 24 to 30 byte 802.11 header
 with a 4 byte FCS, so roughly 94 percent, before counting the 802.11 ACKs, the
-preamble and the backoff. Any well argued answer in that range is full marks.
+preamble and the backoff. On Ethernet the frame is a 14 byte header and a 4 byte
+FCS, so about 95 percent, or about 94 percent counting the 8 byte preamble and the
+12 byte gap between frames. Any well argued answer in that range is full marks.
 
 RIPEstat from my laptop: JAIST is AS 17932 (`150.65.0.0/16`), XMission AS 6315
 (`198.60.22.0/24`), `www.boisestate.edu` is AS 54113 (`23.185.0.0/24`, Fastly, in
@@ -580,6 +587,13 @@ row that is mostly right.
   reports the bytes.
 - RIPEstat rate limits are generous, but a student who loops `measure.sh` all
   night may get a 429. The JSON says so, and running it again later fixes it.
+- Not every student has Wi-Fi (a desktop on a cable, a laptop docked to Ethernet),
+  so the link questions take either. Everyone draws both frames in question 1 and
+  explains 802.11's overhead in question 9, so a wired student still covers 5.3.
+  On Linux, `ethtool` needs no `sudo` for the speed, or read
+  `/sys/class/net/<if>/speed`. On a Mac, `networksetup -getMedia <service>`.
+  Under WSL the link belongs to Windows, so `netsh.exe wlan show interfaces` for
+  Wi-Fi or `powershell.exe Get-NetAdapter` for a cable.
 - Recent macOS hides the Wi-Fi network name in `system_profiler` without
   location permission. Students do not need the name, only the link numbers.
 - A Codespace's gateway MAC is often a locally administered address with no
