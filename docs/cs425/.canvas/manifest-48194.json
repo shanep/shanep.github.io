@@ -475,15 +475,15 @@
       "kind": "assignment",
       "page_url": "",
       "synced": {
-        "at": "2026-12-06T23:38:10.164Z",
+        "at": "2026-12-06T23:53:21.253Z",
         "canvas": {
-          "body": "8aefdc2728a44402",
-          "rubric": "f87ca839432740b2",
+          "body": "8dd45d0b9165bf5b",
+          "rubric": "0e49dfa9ae0136bd",
           "settings": "f3f770dd584e0d9e"
         },
         "repo": {
-          "body": "0682f6bebe247b2e",
-          "rubric": "f87ca839432740b2",
+          "body": "50ac7bcc3fcff38c",
+          "rubric": "0e49dfa9ae0136bd",
           "settings": "f3f770dd584e0d9e"
         }
       },
