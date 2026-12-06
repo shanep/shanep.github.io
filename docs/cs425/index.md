@@ -25,7 +25,7 @@ taken once for credit.
 | Group                                | Weight |
 | ------------------------------------ | ------ |
 | Midterm Exam or [X1](assignments/x1-page-load.md), best score counts | 25% |
-| Final Exam                           | 25%    |
+| Final Exam or [X2](assignments/x2-secure-connection.md), best score counts | 25% |
 | In Class Activities and Knowledge checks | 40% |
 | [Projects](assignments/index.md)      | 10%    |
 | Extra Credit                         | 2.5%   |

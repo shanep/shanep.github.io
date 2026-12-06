@@ -475,6 +475,14 @@
     "title": "Week 17: Finals Week",
     "items": [
       {
+        "kind": "assignment",
+        "title": "X2 - Final Alternative: Anatomy of a Secure Connection",
+        "path": "assignments/x2-secure-connection",
+        "due_at": "2026-12-18T23:59:00-07:00",
+        "points": 160.0,
+        "canvas_id": ""
+      },
+      {
         "kind": "quiz",
         "title": "Final Exam",
         "path": "",

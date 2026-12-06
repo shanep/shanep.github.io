@@ -585,6 +585,7 @@ function cs425(): DefaultTheme.SidebarItem[] {
         { text: 'X1 - Midterm Alternative',         link: 'assignments/x1-page-load' },
         { text: 'P3 - Subnetting and Forwarding',   link: 'assignments/p3' },
         { text: 'P4 - Packet Capture and Analysis', link: 'assignments/p4' },
+        { text: 'X2 - Final Alternative',           link: 'assignments/x2-secure-connection' },
       ]
     },
     {

@@ -1,0 +1,585 @@
+---
+next: false
+prev: false
+submission: online_upload
+---
+
+# X2 - Final Alternative: Anatomy of a Secure Connection
+
+**Finals week · 160 points · take home · individual · about 10 hours · submit in Canvas**
+
+## Overview
+
+This assignment is an alternative to the final exam. It covers the whole course,
+with most of the weight on chapters 5 through 8: routing, the link layer, wireless
+and security. Instead of answering questions from memory, you are going to watch
+all of it happen on a real HTTPS connection and explain what you see.
+
+You will use a command line AI agent to build a small C program called `tlsload`
+that fetches an `https://` URL and times each step: the DNS lookup, the TCP
+handshake, the TLS handshake, the wait for the first byte, and the transfer. It
+also prints the certificate chain the server sent and whether it checked out. Then
+you run it from three networks against servers in Boise, Utah, California, New
+York, Germany and Japan, trace the autonomous systems your packets cross, read
+your own Wi-Fi link, and explain the numbers using the textbook.
+
+If you did [X1](x1-page-load.md), this will feel familiar on purpose. `tlsload`
+is `pageload` with TLS added, so you are welcome to start your agent from your X1
+code. You do not need to have done X1, though.
+
+The agent writes the code. You do the networking. Almost all of the points are in
+the analysis, because that is the part an exam would test.
+
+## How this counts
+
+X2 and the Final Exam are both in the **Final** assignment group (25% of your
+final grade), and that group drops the lowest score. So you have three options:
+
+- Take the final exam only
+- Do X2 only
+- Do both, and the better of the two scores counts
+
+X2 is due **Thursday, December 17 at 11:59pm**, and there is **no grace period**.
+It replaces an exam, so the 2 day grace period for homework in the syllabus does
+not apply. Work submitted 1 second late is treated the same as work submitted
+1 day late.
+
+::: danger This is individual work
+
+X2 replaces an exam, so it is individual. Do not share code, measurements, or any
+part of your report with anyone else in the class. You can talk about the
+textbook with classmates, but your numbers and your explanations must be your own.
+Two reports with the same measurements are both a zero.
+
+:::
+
+::: tip Start early
+
+Finals week is busy and a full measurement run takes 10 to 15 minutes per vantage
+point. Get `tlsload` building on all three before the weekend, so a broken
+Codespace on Thursday night is not your problem.
+
+:::
+
+## Learning Outcomes
+
+- 1.1 Explain encapsulation and how a message is transformed as it moves down and up the protocol stack
+- 4.2 Trace the operation of link-state and distance-vector routing algorithms
+- 4.3 Explain the role of intra-AS and inter-AS routing, and what BGP is for
+- 5.1 Explain error detection and correction, and multiple access protocols
+- 5.3 Describe how 802.11 wireless differs from wired Ethernet at the link layer
+- 6.1 Explain confidentiality, integrity, authentication, and how they are achieved
+- 6.2 Describe TLS, and what it does and does not protect
+- 6.3 Identify common network attack vectors and the defenses against them
+- 7.3 Compile and run code on at least two different systems
+
+## AI First
+
+This assignment is **AI first**, the same as X1. You start every task by asking
+your agent, not by opening a blank file. The course AI policy has no restrictions,
+and the skill being tested is whether you can drive an agent to a correct result
+and then tell whether what it gave you is actually correct.
+
+- **Use a command line agent.** GitHub Copilot CLI (free with GitHub Education,
+  see [M1](m1-copilot-cli.md)), Claude Code, OpenAI Codex CLI, Gemini CLI, or
+  similar. It has to be a tool that runs in your terminal, edits files, and runs
+  commands, not a chat window in a browser.
+- **Save every session.** Export each session to Markdown before you close it
+  (`/share file ./session-1.md` in Copilot CLI, `/export` in Claude Code). If you
+  forget, `copilot --resume` lets you reopen it. You will submit all of them.
+- **You can use the agent for the analysis too.** But every answer must be built
+  on **your own measurements**, and you are responsible for every claim in your
+  report. An answer that does not use your numbers earns no points for that
+  question, no matter how well written it is.
+- **Do not pay for anything.** Copilot CLI through GitHub Education is all you
+  need. If it says you are out of requests, stop and email me.
+
+## Task 1 - Setup
+
+You need the same three **vantage points** as X1:
+
+1. **Your laptop, on Wi-Fi.** Questions 9 and 10 are about your wireless link,
+   so run the laptop measurements over Wi-Fi, not a cable. A Mac is fine as it is,
+   and on Windows use WSL. If your laptop has no Wi-Fi at all, email me before
+   you start.
+2. **Onyx**, which is on campus in Boise.
+3. **A GitHub Codespace**, which runs in a Microsoft data center somewhere.
+
+Do the agent work on your laptop. Make a directory for the assignment, make it a
+**private** GitHub repository, and start your agent inside it:
+
+```bash
+mkdir cs425-x2
+cd cs425-x2
+git init
+copilot
+```
+
+`tlsload` links against OpenSSL, so you need its headers everywhere you build it.
+Onyx and Codespaces should already have them (`ls /usr/include/openssl/ssl.h`).
+On a Mac, `brew install openssl@3` and have your agent point the `Makefile` at
+`$(brew --prefix openssl@3)`. On WSL, `sudo apt-get install libssl-dev`. If a
+Codespace is missing them, the same `apt-get` line fixes it.
+
+Once `tlsload` builds, push the repository to GitHub and open a Codespace on it.
+Onyx you reach with `ssh onyx`, the key and the one-word shortcut you set up in
+[A2](../activities/a2-stop-typing-your-password.md), so your agent can copy your
+code over, build it and run your measurements from your laptop, the same way it
+did in X1:
+
+```bash
+ssh onyx mkdir -p cs425-x2
+scp -r tlsload.c Makefile measure.sh .git onyx:cs425-x2/
+ssh onyx 'cd cs425-x2 && make && ./measure.sh onyx'
+scp onyx:cs425-x2/measurements-onyx.txt .
+```
+
+If `ssh onyx` still asks for a password, go back and finish A2 steps 1 through 3
+before you start anything else. An agent cannot type your password.
+
+## Task 2 - Build `tlsload` with your agent
+
+Give your agent the specification below. You can paste it in, break it into
+smaller prompts, or describe it in your own words. Read each command the agent
+asks to run before you approve it, the same way you did in M1.
+
+```text
+tlsload [-4 | -6] [-n trials] [-k] [-o file] https://host[:port][/path]
+```
+
+- Accept only `https://` URLs. Reject `http://` and anything malformed with a
+  useful error and exit status 1. The port defaults to 443 and the path to `/`.
+- `-4` uses only IPv4 and `-6` only IPv6. With neither, use whatever
+  `getaddrinfo` returns first.
+- `-n` repeats the whole fetch that many times (default 1), including the DNS
+  lookup. `-o` writes the response body of the last trial to a file.
+- `-k` keeps going when the certificate does not check out. Without it, a bad
+  certificate prints the reason, sends no request, and exits with status 2.
+- For each trial, do the following with the sockets API and OpenSSL (no `curl`,
+  no libcurl, no HTTP library):
+  1. Resolve the host with `getaddrinfo`, and time it.
+  2. Open a TCP socket and `connect`, and time only the `connect` call.
+  3. Do the TLS handshake with `SSL_connect`, and time only that. Send the host
+     name in the handshake (SNI), check the certificate against the system's
+     trusted roots, and check that the certificate is for that host name.
+  4. Send an HTTP/1.1 `GET` with a `Host` header and `Connection: close`, and
+     time from sending it to the first byte of the response.
+  5. Read until the server closes the connection, and time that.
+- For each trial, print: the DNS time and the address it resolved to, the connect
+  time and the full 4-tuple (local address and port, remote address and port),
+  the handshake time with the TLS version, the cipher suite and the key exchange
+  group, the names the certificate is good for (its Subject Alternative Names),
+  how many days it is valid in total and how many are left, the subject and
+  issuer of every certificate in the chain the server sent, the result of the
+  certificate check, the first byte time, the transfer time with the number of
+  body bytes and the throughput in Mbit/s, and the HTTP status line.
+- After the last trial, print the minimum and median connect time and the minimum
+  and median handshake time.
+- Time everything with `clock_gettime(CLOCK_MONOTONIC, ...)`.
+- A `Makefile` builds it with `-Wall -Wextra`, with **no warnings** on both
+  Codespaces and Onyx, and has a `clean` target.
+
+The exact layout of the output is up to you. Here is what mine looks like, run
+from my laptop on home Wi-Fi:
+
+```text
+$ ./tlsload -4 https://www.boisestate.edu/
+trial 1  https://www.boisestate.edu/
+  dns           5.7 ms  www.boisestate.edu -> 23.185.0.4:443 (IPv4)
+  connect      17.2 ms  192.168.4.27:53652 -> 23.185.0.4:443
+  handshake    22.7 ms  TLSv1.3 TLS_AES_128_GCM_SHA256 X25519MLKEM768
+  names     boise-state.implem-fe4.ps-pantheon.com, boisestate.edu, pan-live.boisestate.edu, www.boisestate.edu
+  valid     89 days, 46 left
+  chain 0   s: /CN=boise-state.implem-fe4.ps-pantheon.com
+            i: /C=US/O=Let's Encrypt/CN=YR1
+  chain 1   s: /C=US/O=Let's Encrypt/CN=YR1
+            i: /C=US/O=ISRG/CN=Root YR
+  chain 2   s: /C=US/O=ISRG/CN=Root YR
+            i: /C=US/O=Internet Security Research Group/CN=ISRG Root X1
+  verify    ok
+  first byte   42.7 ms
+  transfer     37.1 ms  184595 bytes, 39.76 Mbit/s
+  status    HTTP/1.1 200 OK
+connect over 1 trials: min 17.2 ms, median 17.2 ms
+handshake over 1 trials: min 22.7 ms, median 22.7 ms
+```
+
+And a certificate that does not check out:
+
+```text
+$ ./tlsload -4 https://expired.badssl.com/
+trial 1  https://expired.badssl.com/
+  dns           5.3 ms  expired.badssl.com -> 104.154.89.105:443 (IPv4)
+  connect      61.0 ms  192.168.4.27:53700 -> 104.154.89.105:443
+  handshake   144.6 ms  TLSv1.2 ECDHE-RSA-AES128-GCM-SHA256 secp256r1
+  names     *.badssl.com, badssl.com
+  valid     3 days, -4255 left
+  chain 0   s: /OU=Domain Control Validated/OU=PositiveSSL Wildcard/CN=*.badssl.com
+            i: /C=GB/ST=Greater Manchester/L=Salford/O=COMODO CA Limited/CN=COMODO RSA Domain Validation Secure Server CA
+  chain 1   s: /C=GB/ST=Greater Manchester/L=Salford/O=COMODO CA Limited/CN=COMODO RSA Domain Validation Secure Server CA
+            i: /C=GB/ST=Greater Manchester/L=Salford/O=COMODO CA Limited/CN=COMODO RSA Certification Authority
+  chain 2   s: /C=GB/ST=Greater Manchester/L=Salford/O=COMODO CA Limited/CN=COMODO RSA Certification Authority
+            i: /C=SE/O=AddTrust AB/OU=AddTrust External TTP Network/CN=AddTrust External CA Root
+  verify    certificate has expired
+tlsload: certificate rejected: certificate has expired
+$ echo $?
+2
+```
+
+Test it before you trust it. On Onyx, `openssl s_client` from
+[A9](../activities/a9-who-are-you-talking-to.md) shows the same chain, and
+`curl -w '%{time_connect} %{time_appconnect}\n'` reports the connect and the
+handshake as running totals, so you can check your timings against it. If
+something is wrong, tell the agent what happened and let it fix it, and leave
+that back and forth in the log.
+
+## Task 3 - Predict
+
+Before you run a single measurement, write your predictions down in `report.md`.
+Then **paste them into your agent session** and ask it to comment on them. That
+puts your predictions in the session log, timestamped, before any of the
+measurements. A prediction written after you have seen the numbers is not a
+prediction.
+
+Predict the following. A wrong prediction costs you nothing, a missing one does.
+
+1. For TLS 1.3, how many round trips the handshake takes, so how the handshake
+   time should compare with the connect time to Japan.
+2. How many different autonomous systems your packets cross from Onyx to Japan.
+3. Which of the five `badssl.com` hosts in Task 4 `tlsload` will refuse, and why.
+4. Your Wi-Fi link has a transmit rate. Whether the 13 MB download from Utah to
+   your laptop will run faster or slower than that rate, and by roughly how much.
+5. Whether `www.boisestate.edu` hands the same certificate chain to all three
+   vantage points.
+
+## Task 4 - Measure
+
+Have your agent write a script called `measure.sh` that runs everything below and
+saves it, to the specification in this task. These are the targets:
+
+| Target | URL | Location |
+| ------ | --- | -------- |
+| Boise State | `https://www.boisestate.edu/` | a hosting company, somewhere |
+| CDN | `https://example.com/` | served by a content delivery network |
+| Utah | `https://mirrors.xmission.com/debian/README` | Salt Lake City, UT |
+| California | `https://mirrors.ocf.berkeley.edu/debian/README` | Berkeley, CA |
+| New York | `https://mirrors.rit.edu/debian/README` | Rochester, NY |
+| Germany | `https://ftp.fau.de/debian/README` | Erlangen, Germany |
+| Japan | `https://ftp.jaist.ac.jp/debian/README` | Nomi, Japan |
+
+And these are the broken ones, from [badssl.com](https://badssl.com/), the site
+from A9:
+
+```text
+https://expired.badssl.com/
+https://wrong.host.badssl.com/
+https://self-signed.badssl.com/
+https://untrusted-root.badssl.com/
+https://revoked.badssl.com/
+```
+
+### What `measure.sh` must do
+
+- **Take the vantage point as its only argument.** `./measure.sh laptop`,
+  `./measure.sh onyx` or `./measure.sh codespace`. Anything else, or no argument,
+  prints a usage message and exits with status 1.
+- **Build first.** Run `make` before anything else and stop if the build fails, so
+  a run never measures with a stale binary.
+- **Keep every target in one list** at the top of the script, so you (and I) can
+  see what it measures without reading the whole thing.
+- **Write a header** before the first measurement: the vantage point name, the date
+  and time in UTC (`date -u`), `hostname`, `uname -a`, the short git commit of the
+  code being run (`git rev-parse --short HEAD`), `openssl version`, the IPv4
+  addresses and prefixes of the interfaces (`ip -4 addr`), the default route
+  (`ip route`), and the neighbor table (`ip neigh`). On the laptop, add the Wi-Fi
+  link: the 802.11 standard, band, channel and width, signal, noise, and transmit
+  rate. Each operating system shows those with a different command (on a Mac,
+  `system_profiler SPAirPortDataType` has all of them), so have your agent find
+  yours. If a command is not there, have your agent find the one that shows the
+  same thing.
+- **Run these sections, in this order,** each one starting with a marker line such
+  as `=== handshake utah ===` and the time it started:
+  1. **Public address.** Fetch `https://checkip.amazonaws.com/` with `tlsload -o`
+     and print the address it returned.
+  2. **Who owns it.** Fetch
+     `https://stat.ripe.net/data/network-info/data.json?resource=<address>` for your
+     public address and for the address of every target, and
+     `https://stat.ripe.net/data/as-overview/data.json?resource=AS<number>` for
+     every AS number those return, and print each JSON answer. Use `tlsload -o`
+     for these too. RIPEstat is the BGP data you used in A6.
+  3. **Handshakes.** Every target in the table, with `-4 -n 5`.
+  4. **Bad certificates.** Every `badssl.com` host, once, without `-k`. Print the
+     exit status after each one. Then `expired.badssl.com` once more with `-k`.
+  5. **Downloads.** `/debian/dists/trixie/main/binary-amd64/Packages.gz` from Utah
+     and from Japan, with `-4 -n 2`. It is about 13 MB, and from Japan it can take
+     30 seconds or more per trial.
+  6. **Route.** `mtr -n -z -T -P 443 -r -c 3` to `mirrors.xmission.com` and to
+     `ftp.jaist.ac.jp`, the command from A6. It works on Onyx. Your laptop and the
+     Codespace may not have `mtr`, or may need `sudo` to run it. Either way, print
+     a note saying so and keep going.
+  7. **Neighbors again.** The neighbor table one more time, now that the run has
+     talked to the gateway plenty.
+- **Keep going when a target fails.** A mirror that is down or slow, or a
+  `badssl.com` host that `tlsload` refuses, should not end the run. Print the exit
+  status and move on to the next target.
+- **Save everything.** Both stdout and stderr go to the screen and to
+  `measurements-<vantage>.txt` (use `tee`), replacing the file from any earlier run.
+- **Finish with a summary line:** how long the whole run took (bash keeps a count in
+  `$SECONDS`) and how many handshake and download targets failed. The `badssl.com`
+  hosts do not count, since some of them are supposed to fail.
+- **Nothing else.** No `sudo`, no installing packages, and no editing of the
+  results. It is a plain `bash` script that starts with `#!/usr/bin/env bash`.
+
+The finished file has a shape like this (the `...` is where the output goes):
+
+```text
+=== x2 measure.sh  vantage=onyx ===
+date      2026-12-14T18:02:11Z
+hostname  onyx
+uname     Linux onyx 5.14.0 ... x86_64 GNU/Linux
+commit    3f9c2a1
+openssl   OpenSSL 3.2.2 4 Jun 2024
+...ip -4 addr, ip route, ip neigh...
+
+=== public address  18:02:12 ===
+...
+=== who owns 132.178.227.11  18:02:13 ===
+...
+=== handshake boise-state  18:02:20 ===
+...
+=== bad certificate expired  18:04:02 ===
+...
+=== download japan  18:05:40 ===
+...
+=== route ftp.jaist.ac.jp  18:07:02 ===
+...
+=== neighbors  18:07:30 ===
+...
+=== done in 319 s, 0 failed ===
+```
+
+Run the whole thing at least once per vantage point and submit the raw output. Do
+not edit it: the commit and the timestamps in the header are how I match it to
+your code and your session log.
+
+## Task 5 - Analyze
+
+Answer each question in `report.md`, under a heading with its number. Show your
+work for every calculation, cite the textbook section that backs up each
+explanation, and use **your** measurements. A few sentences and a table is the
+right size for most questions.
+
+### Looking back - Chapters 1 through 4
+
+1. **Encapsulation.** Take one full-sized segment of the `Packages.gz` download
+   from Utah as it arrives at your laptop over Wi-Fi. Draw the stack of headers
+   around the file's bytes, from the 802.11 frame on the outside down to the TLS
+   record on the inside, with the size of each header and trailer. Assume an MSS
+   of 1,460 bytes and 12 bytes of TCP options. What fraction of the bytes on the
+   air is the file itself? (sections 1.5, 3.5, 7.3 and 8.6)
+2. **Counting round trips.** Count the round trips `tlsload` spends from the
+   start of the DNS lookup to the first byte of the README, and compare that with
+   the plain HTTP count from section 2.2 (or your X1 question 9). Then, using your
+   minimum connect time as the RTT, predict the first byte time for Utah and for
+   Japan from your laptop, and compare with what you measured.
+
+### Chapter 5 - The network layer, control plane
+
+3. **Who owns your addresses.** For each vantage point, give the interface
+   address and prefix from the header, the public address, and the AS number,
+   AS name and announced prefix RIPEstat returned for it. Which vantage points
+   are behind a NAT? Compare the prefix on the interface with the prefix the AS
+   announces to the world. Which routers know about each one, and which kind of
+   routing protocol tells them? (sections 4.3, 5.3 and 5.4)
+4. **The AS path.** Using the route from Onyx to Utah and to Japan, make a table
+   of every hop with its address and AS. Mark every place the path crosses from
+   one AS into another, and write the AS path the way BGP would. Which hops are
+   inside one AS, where an intra-AS protocol like OSPF picked the path? How many
+   ASes did you predict, and how many were there? (sections 5.3 and 5.4)
+5. **Link state and distance vector by hand.** Build a graph with six nodes: your
+   three vantage points (L, O, C) and Utah, Germany and Japan (U, G, J). Connect
+   each vantage point to each mirror, nine links in all, and make each link's
+   cost your minimum connect time between the two, rounded to the nearest
+   millisecond. Run Dijkstra's algorithm from L and show the table the way section
+   5.2.1 does, one row per step. Then do one round of distance vector at J:
+   start with only J's own link costs, receive the distance vectors of its three
+   neighbors L, O and C, each still holding only its own link costs, and apply
+   the Bellman-Ford equation once. Finally, the least-cost path from your laptop to
+   Onyx in this graph goes through a mirror. Why does real traffic from your
+   laptop to Onyx not go through Salt Lake City, and what decides the path
+   instead? (sections 5.2 and 5.4)
+6. **Near is not fast.** Compare the handshake times to the CDN and to Utah from
+   each vantage point. Did `example.com` resolve to the same address everywhere,
+   and which AS announces it? Use section 5.4 to explain how one address can be
+   close to all three vantage points at once.
+
+### Chapters 6 and 7 - The link layer and wireless
+
+7. **Which addresses change.** For each vantage point, give the default gateway's
+   IP address and its MAC address from the neighbor table. For one segment of the
+   Japan download, give the source and destination MAC and IP addresses of the
+   frame as it leaves your laptop, and again as it leaves your first router. Which
+   addresses changed and which did not? Look up the vendor of each gateway's MAC
+   address from its first three bytes. If one has no vendor, look at the second
+   lowest bit of its first byte and explain what it means. (sections 6.4.1 and
+   6.4.2)
+8. **Who checked your bytes.** Every byte of `Packages.gz` was checked for errors
+   more than once on its way to you. List every check, from the link layer up to
+   TLS, and say what each one covers, whether it is checked at every hop or only
+   at the ends, and whether it would catch Trudy changing a byte on purpose. Which
+   one is the only one that would, and why? (sections 3.3.2, 4.3.1, 6.2 and 8.3)
+9. **Your Wi-Fi link.** From the header of your laptop's file, give the 802.11
+   standard, the band, the channel and width, the signal and the noise, and the
+   transmit rate. Compute the SNR in dB. How does the transmit rate compare with
+   the throughput of the Utah download, and was your prediction right? Explain the
+   gap using section 7.3: what does 802.11 spend air time on that Ethernet does
+   not?
+10. **Is the radio the bottleneck?** Compare the throughput of both downloads at
+    all three vantage points. Was your Wi-Fi link the bottleneck for Utah? For
+    Japan? Use the slow start reasoning from X1 question 12, or section 3.7, to
+    say what is limiting Japan instead. Section 7.3 also says 802.11 changes its
+    transmit rate as the signal changes. What would that do to a TCP connection
+    if the rate dropped in the middle of the Japan download? (sections 3.7, 7.3)
+
+### Chapter 8 - Security
+
+11. **The handshake.** Make a table of the handshake time divided by the minimum
+    connect time for every target at each vantage point, along with the key
+    exchange group each one used. TLS 1.3 takes one round trip. Which targets took
+    about one, and which took about two? For a target that took two, find out why
+    with `openssl s_client -trace` (look for a `HelloRetryRequest`) and explain it
+    from the key exchange groups the client offered and the one the server picked.
+    Is it the same at every vantage point? (section 8.6)
+12. **The cipher suite.** Take the cipher suite and the key exchange group from
+    one of your connections apart. Which part provides confidentiality, which
+    provides integrity, and where does authentication come from, given that
+    it is not in the name at all? If your group name contains `MLKEM`, say what it
+    is there to protect against. (sections 8.2, 8.3 and 8.6)
+13. **Who vouches for whom.** Draw the chain `www.boisestate.edu` sent to each
+    vantage point, and the chain one of the mirrors sent. Where does each chain
+    end, and where did that last certificate come from on each machine? Was your
+    prediction about the three vantage points right? How many days is each leaf
+    certificate valid in total, and why would a CA issue certificates that short
+    on purpose? (section 8.3)
+14. **Five ways to fail.** For each `badssl.com` host, give the exit status and the
+    reason `tlsload` printed, which check in the chain failed, and which property
+    from section 8.1 that check protects. One of the five was accepted. Which one,
+    and what would `tlsload` have to do to catch it? Finally, what did `-k` give up
+    for `expired.badssl.com`, given that the connection was still encrypted?
+15. **What the network still sees.** Pick the vantage point behind a NAT. List
+    everything the person running that network could still learn about your Japan
+    download even though it used TLS: the addresses and ports, the name of the
+    site, how much you downloaded and when, and anything else your measurements
+    show. Use your own numbers. Which of these does TLS 1.3 encrypt, and which does
+    it leave in the clear, and why? (section 8.6, and the warning box in the
+    chapter 8 notes)
+
+## Task 6 - Catch the agent
+
+Find one place where your agent was wrong, incomplete, or made a suggestion you
+did not take. Quote it from the session log, say how you checked it (a man page,
+the textbook, a measurement), and give the correct answer.
+
+If the agent never got anything wrong, pick the most important claim it made
+about your measurements, verify it independently, and say how. "It was always
+right" with nothing behind it earns no points.
+
+## What to submit
+
+Upload these files directly to the Canvas assignment. Do not zip them.
+
+| File | What it shows |
+| ---- | ------------- |
+| `tlsload.c` and `Makefile` | The program your agent helped you build |
+| `measure.sh` | The script that ran your measurements |
+| `measurements-laptop.txt`, `measurements-onyx.txt`, `measurements-codespace.txt` | The raw output, unedited |
+| `session-*.md` | Every exported agent session |
+| `report.md` | Your predictions, your answers to Task 5, and Task 6 |
+
+## Rubric
+
+| # | Criterion | Points |
+| - | --------- | ------ |
+| 1 | `tlsload` meets the specification and builds with no warnings on Codespaces and Onyx | 20 |
+| 2 | Session logs show the agent built the tool and the predictions were logged before measuring | 10 |
+| 3 | Measurements are complete: three vantage points, every section, raw output | 15 |
+| 4 | Looking back: encapsulation and counting round trips | 15 |
+| 5 | Chapter 5: who owns your addresses, the AS path, link state and distance vector, anycast | 25 |
+| 6 | Chapters 6 and 7: which addresses change, error checks, the Wi-Fi link, the bottleneck | 25 |
+| 7 | Chapter 8: the handshake, the cipher suite, the chain, the failures, what TLS leaves visible | 40 |
+| 8 | Catch the agent | 10 |
+
+## Instructor Notes
+
+Instructor note, not shown to students.
+
+**Why this exists.** The Final group drops the lowest score, so X2 is an
+alternative and insurance at the same time, the same deal as X1 and the midterm.
+The drop rule is set in Canvas by hand, so check it is on for the Final group
+before X2 is published. As with X1, the agent removes the C as a barrier and the
+grade rests on analysis tied to measurements nobody else has.
+
+**Reference run.** From my laptop on home Wi-Fi (802.11ax, 5 GHz channel 36 at
+80 MHz, -37 dBm signal, -91 dBm noise, 1200 Mbit/s transmit rate), behind a NAT
+with local address `192.168.4.27`, on December 6, 2026. The reference `tlsload` is
+about 210 lines of C against OpenSSL 3.6.
+
+| Target | Min connect | Min handshake | Ratio | Group |
+| ------ | ----------- | ------------- | ----- | ----- |
+| CDN (`example.com`) | 14.9 ms | 21.5 ms | 1.4 | X25519MLKEM768 |
+| Utah | 42.4 ms | 47.2 ms | 1.1 | X25519MLKEM768 |
+| Germany | 172.5 ms | 180.1 ms | 1.0 | x25519 |
+| Japan | 270.7 ms | 557.5 ms | 2.1 | secp256r1 |
+
+Japan is the interesting row for question 11. A recent OpenSSL offers key shares
+for X25519MLKEM768 and x25519. The JAIST server only wants P-256, so it answers
+with a HelloRetryRequest and the handshake costs a second round trip
+(`openssl s_client -trace` shows a `key_share` of length 2 naming `secp256r1`).
+An older OpenSSL, like Ubuntu 24.04's 3.0 in a Codespace, offers different
+shares, so the ratio can differ by vantage point, which is the point of the last
+part of the question. For the CDN the ratio is above 1 because the handshake is
+small next to the crypto and server time at 15 ms.
+
+`Packages.gz` over HTTPS (13,335,627 bytes): Utah 526 ms at 203 Mbit/s, Japan
+16.2 s at 6.6 Mbit/s. The Wi-Fi link ran at 1200 Mbit/s, so it was not the
+bottleneck for either. Question 1's answer is about 1,460 file bytes minus the
+5 byte TLS record header and 16 byte AEAD tag spread across records, inside
+32 bytes of TCP, 20 of IP, 8 of LLC/SNAP and a 24 to 30 byte 802.11 header with a
+4 byte FCS, so roughly 94 to 95 percent, before counting the 802.11 ACKs, the
+preamble and the backoff. Any well argued answer in that range is full marks.
+
+RIPEstat from my laptop: JAIST is AS 17932 (`150.65.0.0/16`), XMission AS 6315
+(`198.60.22.0/24`), `www.boisestate.edu` is AS 54113 (`23.185.0.0/24`, Fastly, in
+front of Pantheon). `example.com` resolved to `172.66.147.243` and `104.20.23.154`,
+Cloudflare anycast. Boise State itself is AS 46662 (`132.178.0.0/16`), from A6.
+
+`revoked.badssl.com` is accepted by `tlsload`, by `curl` and by `openssl`, because
+none of them check revocation by default. That is the answer to the "one of the
+five was accepted" part of question 14. Catching it needs a CRL or OCSP check,
+and the short certificate lifetimes in question 13 are the industry's answer to
+revocation being checked so rarely.
+
+**Grading.** Spot check that the numbers in `report.md` appear in the measurement
+files, that the measurement files look like the tool's output, and that the
+predictions show up in a session log before the measurements. Then read the
+answers. Rows are full or no marks in the Canvas rubric, so adjust by hand for a
+row that is mostly right.
+
+**Things to check before publishing, and things students hit.**
+
+- OpenSSL headers on Onyx (`/usr/include/openssl/ssl.h`, from `openssl-devel`)
+  and in a fresh Codespace (`libssl-dev`). I could not reach Onyx from off campus
+  when this was written, so this has not been checked there.
+- `mtr` on Onyx, which worked for A6 in October. It is the only vantage point
+  question 4 depends on.
+- The mirror URLs and the `Packages.gz` path. Debian rewrites `Packages.gz` at
+  every trixie point release, so its size drifts, which is fine because the tool
+  reports the bytes.
+- RIPEstat rate limits are generous, but a student who loops `measure.sh` all
+  night may get a 429. The JSON says so, and running it again later fixes it.
+- Recent macOS hides the Wi-Fi network name in `system_profiler` without
+  location permission. Students do not need the name, only the link numbers.
+- A Codespace's gateway MAC is often a locally administered address with no
+  vendor, which is the point of the last part of question 7.
+- On a Mac the neighbor table is `arp -an` and the default route is
+  `netstat -rn -f inet`. The agent finds these quickly.

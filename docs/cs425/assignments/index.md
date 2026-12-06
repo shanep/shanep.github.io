@@ -23,9 +23,11 @@ grading rubric.
 
 - [M1](m1-copilot-cli.md) - GitHub Copilot CLI
 
-## Midterm Alternative
+## Exam Alternatives
 
-X1 is a take-home alternative to the midterm exam, done individually. It counts
-in the Midterm group, which keeps the better of the two scores.
+X1 and X2 are take-home alternatives to the midterm and final exams, done
+individually. Each counts in its exam's group, which keeps the better of the two
+scores.
 
-- [X1](x1-page-load.md) - Anatomy of a Page Load
+- [X1](x1-page-load.md) - Anatomy of a Page Load (midterm)
+- [X2](x2-secure-connection.md) - Anatomy of a Secure Connection (final)
