@@ -162,8 +162,9 @@ tlsload [-4 | -6] [-n trials] [-k] [-o file] https://host[:port][/path]
   3. Do the TLS handshake with `SSL_connect`, and time only that. Send the host
      name in the handshake (SNI), check the certificate against the system's
      trusted roots, and check that the certificate is for that host name.
-  4. Send an HTTP/1.1 `GET` with a `Host` header and `Connection: close`, and
-     time from sending it to the first byte of the response.
+  4. Send an HTTP/1.0 `GET` with a `Host` header, and time from sending it to
+     the first byte of the response. HTTP/1.0 keeps it simple: the server sends
+     the body as is, never in chunks, and closes the connection when it is done.
   5. Read until the server closes the connection, and time that.
 - For each trial, print: the DNS time and the address it resolved to, the connect
   time and the full 4-tuple (local address and port, remote address and port),
@@ -542,10 +543,12 @@ small next to the crypto and server time at 15 ms.
 
 `Packages.gz` over HTTPS (13,335,627 bytes): Utah 526 ms at 203 Mbit/s, Japan
 16.2 s at 6.6 Mbit/s. The Wi-Fi link ran at 1200 Mbit/s, so it was not the
-bottleneck for either. Question 1's answer is about 1,460 file bytes minus the
-5 byte TLS record header and 16 byte AEAD tag spread across records, inside
-32 bytes of TCP, 20 of IP, 8 of LLC/SNAP and a 24 to 30 byte 802.11 header with a
-4 byte FCS, so roughly 94 to 95 percent, before counting the 802.11 ACKs, the
+bottleneck for either. For question 1, a 1,460 byte MSS with 12 bytes of
+options leaves 1,448 bytes of TCP payload, and a little less than that is file,
+because each TLS record adds a 5 byte header, a 1 byte content type and a 16 byte
+tag (22 bytes per record of up to 16 KB, so about 2 bytes per segment). That sits
+inside 32 bytes of TCP, 20 of IP, 8 of LLC/SNAP and a 24 to 30 byte 802.11 header
+with a 4 byte FCS, so roughly 94 percent, before counting the 802.11 ACKs, the
 preamble and the backoff. Any well argued answer in that range is full marks.
 
 RIPEstat from my laptop: JAIST is AS 17932 (`150.65.0.0/16`), XMission AS 6315

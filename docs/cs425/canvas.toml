@@ -217,12 +217,12 @@ due        = "fri 23:59"
 grace_days = 0
 group      = "Midterm"
 
-# X2 is the take home alternative to the final, and it counts in the Final
-# group, which keeps the better of X2 and the Final Exam. Its meta line says
-# "Finals week", so edutools dates it at the end of finals (Fri Dec 18), and a
-# finals item ignores `due`. The real due date, Thu Dec 17 at 23:59, is set by
-# hand in Canvas, so set it again after any push that writes X2.
+# X2 is the take home alternative to the final. Its meta line says "Finals
+# week", and `due` picks the day inside finals week: Thursday, Dec 17. A finals
+# item locks when it is due, so there is no grace period, and it counts in the
+# Final group, which keeps the better of X2 and the Final Exam.
 [override."assignments/x2-secure-connection.md"]
+due        = "thu 23:59"
 grace_days = 0
 group      = "Final"
 
