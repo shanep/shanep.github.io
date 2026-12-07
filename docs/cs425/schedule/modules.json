@@ -484,7 +484,15 @@
       },
       {
         "kind": "quiz",
-        "title": "Final Exam",
+        "title": "Final Practice Exam",
+        "path": "",
+        "due_at": null,
+        "points": null,
+        "canvas_id": "400832"
+      },
+      {
+        "kind": "quiz",
+        "title": "Final Exam- Requires Respondus LockDown Browser",
         "path": "",
         "due_at": null,
         "points": null,

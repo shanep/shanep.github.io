@@ -354,8 +354,12 @@ items = [
     "extra-credit/ec-general.md",
 ]
 
-# Week 17 also lists X2, the take home alternative to the final.
+# Week 17 also lists X2, the take home alternative to the final, and the
+# practice exam, which holds the same 40 questions as the final.
 [[module]]
 title  = "Week 17: Finals Week"
 items  = ["assignments/x2-secure-connection.md"]
-canvas = [{ quiz = 393664, title = "Final Exam" }]
+canvas = [
+    { quiz = 400832, title = "Final Practice Exam" },
+    { quiz = 393664, title = "Final Exam- Requires Respondus LockDown Browser" },
+]
