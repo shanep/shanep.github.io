@@ -385,7 +385,9 @@ right size for most questions.
    start of the DNS lookup to the first byte of the README, and compare that with
    the plain HTTP count from section 2.2 (or your X1 question 9). Then, using your
    minimum connect time as the RTT, predict the first byte time for Utah and for
-   Japan from your laptop, and compare with what you measured.
+   Japan from your laptop, and compare with what you measured. If they do not
+   match, find out why. Section 3.5 is a good place to start, and you can test
+   your answer by changing one socket option in `tlsload`.
 
 ### Chapter 5 - The network layer, control plane
 
@@ -534,9 +536,9 @@ Codespace run is still missing from it.
 **The first byte takes two round trips, not one.** The client sends its TLS
 Finished and then the `GET` as two small segments, and Nagle's algorithm holds the
 `GET` until the Finished is acknowledged. From campus, Germany was 291.5 ms against
-a 145.9 ms connect, and `TCP_NODELAY` brings it down to 146.0 ms. A student who
-predicts one round trip in question 2 and explains the second has it right, and it
-makes a good Task 6 answer.
+a 145.9 ms connect, and `TCP_NODELAY` brings it down to 146.0 ms. Question 2
+hints at it (section 3.5 and "one socket option"). A student who predicts one round
+trip and explains the second has it right, and it makes a good Task 6 answer.
 
 **Reference run.** From my laptop on home Wi-Fi (802.11ax, 5 GHz channel 36 at
 80 MHz, -37 dBm signal, -91 dBm noise, 1200 Mbit/s transmit rate), behind a NAT
