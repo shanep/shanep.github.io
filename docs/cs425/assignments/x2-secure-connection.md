@@ -525,10 +525,22 @@ The drop rule is set in Canvas by hand, so check it is on for the Final group
 before X2 is published. As with X1, the agent removes the C as a barrier and the
 grade rests on analysis tied to measurements nobody else has.
 
+**The reference solution is the private repository `shanep/CS425-x2-solution`.**
+It has `tlsload.c` (about 400 lines of C), the `Makefile`, `measure.sh`, unedited
+runs from a campus laptop on a cable and from Onyx, and a `report.md` that answers
+every question from those runs. Its README lists what to expect when grading. The
+Codespace run is still missing from it.
+
+**The first byte takes two round trips, not one.** The client sends its TLS
+Finished and then the `GET` as two small segments, and Nagle's algorithm holds the
+`GET` until the Finished is acknowledged. From campus, Germany was 291.5 ms against
+a 145.9 ms connect, and `TCP_NODELAY` brings it down to 146.0 ms. A student who
+predicts one round trip in question 2 and explains the second has it right, and it
+makes a good Task 6 answer.
+
 **Reference run.** From my laptop on home Wi-Fi (802.11ax, 5 GHz channel 36 at
 80 MHz, -37 dBm signal, -91 dBm noise, 1200 Mbit/s transmit rate), behind a NAT
-with local address `192.168.4.27`, on December 6, 2026. The reference `tlsload` is
-about 210 lines of C against OpenSSL 3.6.
+with local address `192.168.4.27`, on December 6, 2026.
 
 | Target | Min connect | Min handshake | Ratio | Group |
 | ------ | ----------- | ------------- | ----- | ----- |
@@ -577,11 +589,15 @@ row that is mostly right.
 
 **Things to check before publishing, and things students hit.**
 
-- OpenSSL headers on Onyx (`/usr/include/openssl/ssl.h`, from `openssl-devel`)
-  and in a fresh Codespace (`libssl-dev`). I could not reach Onyx from off campus
-  when this was written, so this has not been checked there.
-- `mtr` on Onyx, which worked for A6 in October. It is the only vantage point
-  question 4 depends on.
+- OpenSSL headers in a fresh Codespace (`libssl-dev`). Onyx has them
+  (`/usr/include/openssl/ssl.h`, OpenSSL 3.5.9), and the reference builds there with
+  no warnings, checked December 6, 2026.
+- `mtr` on Onyx works, checked December 6, 2026. It is the only vantage point
+  question 4 depends on. `mtr -z` names almost none of the ASes, so students look
+  the hops up in RIPEstat. From Onyx, Japan goes out through IRON (AS 46435),
+  Internet2, APAN-JP and WIDE, and Utah through Zayo and Level 3.
+- Onyx's OpenSSL never offers the ML-KEM hybrid, so every handshake there is plain
+  `x25519`. Japan still takes two round trips, since JAIST wants P-256.
 - The mirror URLs and the `Packages.gz` path. Debian rewrites `Packages.gz` at
   every trixie point release, so its size drifts, which is fine because the tool
   reports the bytes.
