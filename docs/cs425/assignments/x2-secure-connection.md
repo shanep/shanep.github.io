@@ -18,7 +18,7 @@ all of it happen on a real HTTPS connection and explain what you see.
 You will use a command line AI agent to build a small C program called `tlscheck`
 that connects to TLS servers, times the DNS lookup, the TCP handshake and the TLS
 handshake, and then decides for itself whether to trust the certificate chain each
-server sent. It makes the same four checks your browser makes, and you write them,
+server sent. It makes four of the checks your browser makes, and you write them,
 not OpenSSL. The downloads use `curl`. Then you run it all from three networks against servers in Boise, Utah, California, New
 York, Germany and Japan, trace the autonomous systems your packets cross, read
 your laptop's own link, and explain the numbers using the textbook.
@@ -334,8 +334,8 @@ revoked.badssl.com
      public address and for the address of every target, and
      `https://stat.ripe.net/data/as-overview/data.json?resource=AS<number>` for
      every AS number those return, and print each JSON answer. Use `curl` for these
-     too, and the addresses `tlscheck` printed for the targets. RIPEstat is the BGP
-     data you used in A6.
+     too. To get each target's address, run `tlscheck -4` on it once here and take
+     the address from its output. RIPEstat is the BGP data you used in A6.
   3. **Handshakes.** Every target in the table, with `tlscheck -4 -n 5`.
   4. **Bad certificates.** Every `badssl.com` host, once, with `tlscheck -4`. Print
      the exit status after each one. `badssl.com` sometimes drops a connection
@@ -508,7 +508,9 @@ right size for most questions.
     of your four checks failed, and which property from section 8.1 each failed
     check protects. Did OpenSSL's verdict agree with yours every time? One of the
     five passed every check. Which one, and what would `tlscheck` have to do to
-    catch it? Finally, for `untrusted-root.badssl.com` your links check passed,
+    catch it? Your four checks are not everything a browser checks. Name one more
+    check a browser makes on the chain, and say what an attacker could do if
+    nobody made it. Finally, for `untrusted-root.badssl.com` your links check passed,
     so every signature in that chain checks out. Why is a chain that holds
     together perfectly still worth nothing without the root check? (sections 8.1
     and 8.3)
@@ -633,7 +635,12 @@ Cloudflare anycast. Boise State itself is AS 46662 (`132.178.0.0/16`), from A6.
 
 `revoked.badssl.com` passes `tlscheck`, `curl` and `openssl`, because none of them
 check revocation by default. That is the answer to the "one of the five passed"
-part of question 14. The other four fail exactly one check each: expired the
+part of question 14. For the "one more check" part, the best answer is the CA
+constraint: every certificate that signs another must be marked as a CA
+(basicConstraints, and keyCertSign in its key usage). Without it, anyone with an
+ordinary certificate for their own site could sign a leaf for any other name, and
+all four of `tlscheck`'s checks would pass. Revocation, the key usage of the leaf
+and Certificate Transparency are also fine answers. The other four fail exactly one check each: expired the
 dates, wrong.host the name, and self-signed and untrusted-root the root. Catching it needs a CRL or OCSP check,
 and the short certificate lifetimes in question 13 are the industry's answer to
 revocation being checked so rarely.
