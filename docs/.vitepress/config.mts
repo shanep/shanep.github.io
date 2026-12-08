@@ -571,6 +571,7 @@ function cs425(): DefaultTheme.SidebarItem[] {
         { text: 'A8 Slides',                        link: 'activities/slides-a8' },
         { text: 'A9 - Who Are You Talking To?',     link: 'activities/a9-who-are-you-talking-to' },
         { text: 'A9 Slides',                        link: 'activities/slides-a9' },
+        { text: 'A10 Slides',                       link: 'activities/slides-a10' },
       ]
     },
     {

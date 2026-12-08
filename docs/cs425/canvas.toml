@@ -337,6 +337,7 @@ title = "Week 15-16: Security in Computer Networks"
 page  = "notes/ch08-security.md"
 items = [
     { url = "https://shanepanter.com/cs425/activities/slides-a9", title = "A9 Slides" },
+    { url = "https://shanepanter.com/cs425/activities/slides-a10", title = "A10 Slides" },
     "extra-credit/ec-evaluation.md",
     "extra-credit/ec-typos.md",
     "extra-credit/ec-krascha.md",

@@ -414,6 +414,15 @@
         "url": "https://shanepanter.com/cs425/activities/slides-a9"
       },
       {
+        "kind": "url",
+        "title": "A10 Slides",
+        "path": "",
+        "due_at": null,
+        "points": null,
+        "canvas_id": "",
+        "url": "https://shanepanter.com/cs425/activities/slides-a10"
+      },
+      {
         "kind": "assignment",
         "title": "End of Semester Student Evaluation (15 min)",
         "path": "extra-credit/ec-evaluation",
