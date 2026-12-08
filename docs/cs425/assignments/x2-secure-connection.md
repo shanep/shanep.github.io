@@ -568,10 +568,11 @@ before X2 is published. As with X1, the agent removes the C as a barrier and the
 grade rests on analysis tied to measurements nobody else has.
 
 **The reference solution is the private repository `shanep/CS425-x2-solution`.**
-It has `tlscheck.c` (about 400 lines of C), the `Makefile`, `measure.sh`, an
-unedited run from my laptop on home Wi-Fi, and a `report.md` that answers every
-question. Its README lists what to expect when grading. The Onyx and Codespace runs
-still need doing with `tlscheck` (Onyx was not reachable from off campus).
+It has `tlscheck.c` (about 400 lines of C), the `Makefile`, `measure.sh`, unedited
+runs from my laptop on home Wi-Fi and from a Codespace, and a `report.md` that
+answers every question. Its README lists what to expect when grading. The Onyx run
+still needs doing with `tlscheck` (Onyx was not reachable from off campus), so some
+answers still cite the older `tlsload` runs from campus.
 
 **Why `tlscheck` and not an HTTPS client.** The first draft of X2 had students
 build `tlsload`, which was X1's `pageload` with TLS added, so an X1 student could
@@ -609,9 +610,11 @@ Japan is the interesting row for question 11. A recent OpenSSL offers key shares
 for X25519MLKEM768 and x25519. The JAIST server only wants P-256, so it answers
 with a HelloRetryRequest and the handshake costs a second round trip
 (`openssl s_client -trace` shows a `key_share` of length 2 naming `secp256r1`).
-An older OpenSSL, like Ubuntu 24.04's 3.0 in a Codespace, offers different
-shares, so the ratio can differ by vantage point, which is the point of the last
-part of the question. For the CDN the ratio is above 1 because the handshake is
+Onyx and a Codespace (whose `libssl-dev` is OpenSSL 3.0.13) offer only x25519, and
+JAIST sends them back for P-256 too, so Japan takes two round trips at every vantage
+point: 218.4 ms against a 106.7 ms connect in the Codespace. A student who expects
+the answer to differ by vantage point and finds it does not, and says why, has the
+last part of the question right. For the CDN the ratio is above 1 because the handshake is
 small next to the crypto and server time at 15 ms.
 
 `Packages.gz` with curl (13,335,627 bytes): Utah 0.71 s at 18.9 MB/s (151 Mbit/s),
@@ -653,7 +656,11 @@ row that is mostly right.
 
 **Things to check before publishing, and things students hit.**
 
-- OpenSSL headers in a fresh Codespace (`libssl-dev`). Onyx has them
+- A fresh Codespace has `libssl-dev` (OpenSSL 3.0.13), and `tlscheck` built there
+  with no warnings, checked December 8, 2026. Its `openssl version` reports Conda's
+  3.5.8 from `/opt/conda/bin`, not the library `tlscheck` links against, so the
+  header line in a Codespace file is misleading. The gateway MAC there is
+  `12:34:56:78:9a:bc`, a locally administered address. Onyx has the headers too
   (`/usr/include/openssl/ssl.h`, OpenSSL 3.5.9). The old `tlsload` reference built
   there with no warnings on December 6, 2026. Build `tlscheck` there too before
   publishing.
