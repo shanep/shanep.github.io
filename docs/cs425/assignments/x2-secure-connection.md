@@ -15,17 +15,18 @@ with most of the weight on chapters 5 through 8: routing, the link layer, wirele
 and security. Instead of answering questions from memory, you are going to watch
 all of it happen on a real HTTPS connection and explain what you see.
 
-You will use a command line AI agent to build a small C program called `tlsload`
-that fetches an `https://` URL and times each step: the DNS lookup, the TCP
-handshake, the TLS handshake, the wait for the first byte, and the transfer. It
-also prints the certificate chain the server sent and whether it checked out. Then
-you run it from three networks against servers in Boise, Utah, California, New
+You will use a command line AI agent to build a small C program called `tlscheck`
+that connects to TLS servers, times the DNS lookup, the TCP handshake and the TLS
+handshake, and then decides for itself whether to trust the certificate chain each
+server sent. It makes the same four checks your browser makes, and you write them,
+not OpenSSL. The downloads use `curl`. Then you run it all from three networks against servers in Boise, Utah, California, New
 York, Germany and Japan, trace the autonomous systems your packets cross, read
 your laptop's own link, and explain the numbers using the textbook.
 
-If you did [X1](x1-page-load.md), this will feel familiar on purpose. `tlsload`
-is `pageload` with TLS added, so you are welcome to start your agent from your X1
-code. You do not need to have done X1, though.
+If you did [X1](x1-page-load.md), the measuring will feel familiar, but the tool
+will not. `pageload` spoke HTTP. `tlscheck` never sends a request at all: it stops
+after the handshake and works out who it is talking to. Start it from scratch. You
+do not need to have done X1.
 
 The agent writes the code. You do the networking. Almost all of the points are in
 the analysis, because that is the part an exam would test.
@@ -56,7 +57,7 @@ Two reports with the same measurements are both a zero.
 ::: tip Start early
 
 Finals week is busy and a full measurement run takes 10 to 15 minutes per vantage
-point. Get `tlsload` building on all three before the weekend, so a broken
+point. Get `tlscheck` building on all three before the weekend, so a broken
 Codespace on Thursday night is not your problem.
 
 :::
@@ -114,13 +115,13 @@ git init
 copilot
 ```
 
-`tlsload` links against OpenSSL, so you need its headers everywhere you build it.
+`tlscheck` links against OpenSSL, so you need its headers everywhere you build it.
 Onyx and Codespaces should already have them (`ls /usr/include/openssl/ssl.h`).
 On a Mac, `brew install openssl@3` and have your agent point the `Makefile` at
 `$(brew --prefix openssl@3)`. On WSL, `sudo apt-get install libssl-dev`. If a
 Codespace is missing them, the same `apt-get` line fixes it.
 
-Once `tlsload` builds, push the repository to GitHub and open a Codespace on it.
+Once `tlscheck` builds, push the repository to GitHub and open a Codespace on it.
 Onyx you reach with `ssh onyx`, the key and the one-word shortcut you set up in
 [A2](../activities/a2-stop-typing-your-password.md), so your agent can copy your
 code over, build it and run your measurements from your laptop, the same way it
@@ -128,7 +129,7 @@ did in X1:
 
 ```bash
 ssh onyx mkdir -p cs425-x2
-scp -r tlsload.c Makefile measure.sh .git onyx:cs425-x2/
+scp -r tlscheck.c Makefile measure.sh .git onyx:cs425-x2/
 ssh onyx 'cd cs425-x2 && make && ./measure.sh onyx'
 scp onyx:cs425-x2/measurements-onyx.txt .
 ```
@@ -136,45 +137,60 @@ scp onyx:cs425-x2/measurements-onyx.txt .
 If `ssh onyx` still asks for a password, go back and finish A2 steps 1 through 3
 before you start anything else. An agent cannot type your password.
 
-## Task 2 - Build `tlsload` with your agent
+## Task 2 - Build `tlscheck` with your agent
 
 Give your agent the specification below. You can paste it in, break it into
 smaller prompts, or describe it in your own words. Read each command the agent
 asks to run before you approve it, the same way you did in M1.
 
 ```text
-tlsload [-4 | -6] [-n trials] [-k] [-o file] https://host[:port][/path]
+tlscheck [-4 | -6] [-n trials] host[:port] ...
 ```
 
-- Accept only `https://` URLs. Reject `http://` and anything malformed with a
-  useful error and exit status 1. The port defaults to 443 and the path to `/`.
+- Take one or more targets. The port defaults to 443. A malformed target or a bad
+  option prints a useful error.
 - `-4` uses only IPv4 and `-6` only IPv6. With neither, use whatever
   `getaddrinfo` returns first.
-- `-n` repeats the whole fetch that many times (default 1), including the DNS
-  lookup. `-o` writes the response body of the last trial to a file.
-- `-k` keeps going when the certificate does not check out. Without it, a bad
-  certificate prints the reason, sends no request, and exits with status 2.
+- `-n` repeats the whole connection that many times for each target (default 1),
+  including the DNS lookup.
 - For each trial, do the following with the sockets API and OpenSSL (no `curl`,
-  no libcurl, no HTTP library):
+  no libcurl):
   1. Resolve the host with `getaddrinfo`, and time it.
   2. Open a TCP socket and `connect`, and time only the `connect` call.
   3. Do the TLS handshake with `SSL_connect`, and time only that. Send the host
-     name in the handshake (SNI), check the certificate against the system's
-     trusted roots, and check that the certificate is for that host name.
-  4. Send an HTTP/1.0 `GET` with a `Host` header, and time from sending it to
-     the first byte of the response. HTTP/1.0 keeps it simple: the server sends
-     the body as is, never in chunks, and closes the connection when it is done.
-  5. Read until the server closes the connection, and time that.
-- For each trial, print: the DNS time and the address it resolved to, the connect
+     name in the handshake (SNI).
+  4. Close the connection. `tlscheck` never sends a request, so the handshake is
+     the whole conversation.
+- For each trial, print the DNS time and the address it resolved to, the connect
   time and the full 4-tuple (local address and port, remote address and port),
-  the handshake time with the TLS version, the cipher suite and the key exchange
-  group, the names the certificate is good for (its Subject Alternative Names),
-  how many days it is valid in total and how many are left, the subject and
-  issuer of every certificate in the chain the server sent, the result of the
-  certificate check, the first byte time, the transfer time with the number of
-  body bytes and the throughput in Mbit/s, and the HTTP status line.
-- After the last trial, print the minimum and median connect time and the minimum
-  and median handshake time.
+  and the handshake time with the TLS version, the cipher suite and the key
+  exchange group.
+- After the last trial of each target, print the certificate: the names it is
+  good for (its Subject Alternative Names), how many days it is valid in total
+  and how many are left, and the subject and issuer of every certificate in the
+  chain, in the order the server sent them. Then make these four checks and
+  print `ok` or `FAIL` with the reason for each. Make all four every time, even
+  after one fails.
+  1. **dates.** Every certificate the server sent is valid right now.
+  2. **name.** The host name matches one of the leaf certificate's DNS names. A
+     `*` may only be the whole leftmost label, and it matches exactly one label,
+     so `*.badssl.com` matches `expired.badssl.com` but not `badssl.com` and not
+     `a.b.badssl.com`. Ignore the Common Name.
+  3. **links.** Each certificate was issued by the next one in the chain: its
+     issuer is the next one's subject, and its signature checks with the next
+     one's public key (`X509_verify`).
+  4. **root.** Walking up from the leaf, some certificate in the chain is signed
+     by a root in the system's trust store. `X509_STORE_CTX_get1_issuer` finds
+     the candidate root in the store.
+- Turn OpenSSL's own verification off (`SSL_VERIFY_NONE`), and do not use
+  `X509_verify_cert` or `X509_check_host`. Writing the checks is the point. Then
+  print OpenSSL's verdict next to yours (`SSL_get_verify_result`, with
+  `SSL_set1_host` set), and the overall result.
+- After the certificate, print the minimum and median connect time and the
+  minimum and median handshake time for that target.
+- Keep going to the next target after a failure. Exit with status 0 if every
+  target passed all four checks, 2 if any target failed a check, and 1 for a
+  usage error or a target that could not be reached (1 wins over 2).
 - Time everything with `clock_gettime(CLOCK_MONOTONIC, ...)`.
 - A `Makefile` builds it with `-Wall -Wextra`, with **no warnings** on both
   Codespaces and Onyx, and has a `clean` target.
@@ -183,50 +199,58 @@ The exact layout of the output is up to you. Here is what mine looks like, run
 from my laptop on home Wi-Fi:
 
 ```text
-$ ./tlsload -4 https://www.boisestate.edu/
-trial 1  https://www.boisestate.edu/
-  dns           5.7 ms  www.boisestate.edu -> 23.185.0.4:443 (IPv4)
-  connect      17.2 ms  192.168.4.27:53652 -> 23.185.0.4:443
-  handshake    22.7 ms  TLSv1.3 TLS_AES_128_GCM_SHA256 X25519MLKEM768
+$ ./tlscheck -4 www.boisestate.edu
+www.boisestate.edu  trial 1
+  dns          31.3 ms  www.boisestate.edu -> 23.185.0.4:443 (IPv4)
+  connect      16.8 ms  192.168.4.27:61797 -> 23.185.0.4:443
+  handshake    25.5 ms  TLSv1.3 TLS_AES_128_GCM_SHA256 X25519MLKEM768
   names     boise-state.implem-fe4.ps-pantheon.com, boisestate.edu, pan-live.boisestate.edu, www.boisestate.edu
-  valid     89 days, 46 left
+  valid     89 days, 45 left
   chain 0   s: /CN=boise-state.implem-fe4.ps-pantheon.com
             i: /C=US/O=Let's Encrypt/CN=YR1
   chain 1   s: /C=US/O=Let's Encrypt/CN=YR1
             i: /C=US/O=ISRG/CN=Root YR
   chain 2   s: /C=US/O=ISRG/CN=Root YR
             i: /C=US/O=Internet Security Research Group/CN=ISRG Root X1
-  verify    ok
-  first byte   42.7 ms
-  transfer     37.1 ms  184595 bytes, 39.76 Mbit/s
-  status    HTTP/1.1 200 OK
-connect over 1 trials: min 17.2 ms, median 17.2 ms
-handshake over 1 trials: min 22.7 ms, median 22.7 ms
+  dates     ok
+  name      ok    www.boisestate.edu matches www.boisestate.edu
+  links     ok    3 certificates, every signature checks
+  root      ok    chain 2 is signed by /C=US/O=Internet Security Research Group/CN=ISRG Root X1
+  openssl   ok
+  result    PASS
+www.boisestate.edu  connect min 16.8 ms, median 16.8 ms; handshake min 25.5 ms, median 25.5 ms
 ```
 
 And a certificate that does not check out:
 
 ```text
-$ ./tlsload -4 https://expired.badssl.com/
-trial 1  https://expired.badssl.com/
-  dns           5.3 ms  expired.badssl.com -> 104.154.89.105:443 (IPv4)
-  connect      61.0 ms  192.168.4.27:53700 -> 104.154.89.105:443
-  handshake   144.6 ms  TLSv1.2 ECDHE-RSA-AES128-GCM-SHA256 secp256r1
+$ ./tlscheck -4 expired.badssl.com
+expired.badssl.com  trial 1
+  dns           8.3 ms  expired.badssl.com -> 104.154.89.105:443 (IPv4)
+  connect    1059.3 ms  192.168.4.27:61803 -> 104.154.89.105:443
+  handshake   315.2 ms  TLSv1.2 ECDHE-RSA-AES128-GCM-SHA256 secp256r1
   names     *.badssl.com, badssl.com
-  valid     3 days, -4255 left
+  valid     3 days, -4257 left
   chain 0   s: /OU=Domain Control Validated/OU=PositiveSSL Wildcard/CN=*.badssl.com
             i: /C=GB/ST=Greater Manchester/L=Salford/O=COMODO CA Limited/CN=COMODO RSA Domain Validation Secure Server CA
   chain 1   s: /C=GB/ST=Greater Manchester/L=Salford/O=COMODO CA Limited/CN=COMODO RSA Domain Validation Secure Server CA
             i: /C=GB/ST=Greater Manchester/L=Salford/O=COMODO CA Limited/CN=COMODO RSA Certification Authority
   chain 2   s: /C=GB/ST=Greater Manchester/L=Salford/O=COMODO CA Limited/CN=COMODO RSA Certification Authority
             i: /C=SE/O=AddTrust AB/OU=AddTrust External TTP Network/CN=AddTrust External CA Root
-  verify    certificate has expired
-tlsload: certificate rejected: certificate has expired
+  dates     FAIL  chain 0 expired 4257 days ago
+  name      ok    expired.badssl.com matches *.badssl.com
+  links     ok    3 certificates, every signature checks
+  root      ok    chain 1 is signed by /C=GB/ST=Greater Manchester/L=Salford/O=COMODO CA Limited/CN=COMODO RSA Certification Authority
+  openssl   certificate has expired
+  result    FAIL
+expired.badssl.com  connect min 1059.3 ms, median 1059.3 ms; handshake min 315.2 ms, median 315.2 ms
 $ echo $?
 2
 ```
 
-Test it before you trust it. On Onyx, `openssl s_client` from
+Test it before you trust it. The `openssl` line is your first check: if your four
+checks and OpenSSL disagree, one of you is wrong, and it is usually not OpenSSL.
+On Onyx, `openssl s_client` from
 [A9](../activities/a9-who-are-you-talking-to.md) shows the same chain, and
 `curl -w '%{time_connect} %{time_appconnect}\n'` reports the connect and the
 handshake as running totals, so you can check your timings against it. If
@@ -246,7 +270,8 @@ Predict the following. A wrong prediction costs you nothing, a missing one does.
 1. For TLS 1.3, how many round trips the handshake takes, so how the handshake
    time should compare with the connect time to Japan.
 2. How many different autonomous systems your packets cross from Onyx to Japan.
-3. Which of the five `badssl.com` hosts in Task 4 `tlsload` will refuse, and why.
+3. Which of the five `badssl.com` hosts in Task 4 `tlscheck` will fail, and which
+   of its four checks each one will fail.
 4. Your laptop's link has a rate: the transmit rate on Wi-Fi, or the link speed
    on a cable. Whether the 13 MB download from Utah to
    your laptop will run faster or slower than that rate, and by roughly how much.
@@ -258,25 +283,25 @@ Predict the following. A wrong prediction costs you nothing, a missing one does.
 Have your agent write a script called `measure.sh` that runs everything below and
 saves it, to the specification in this task. These are the targets:
 
-| Target | URL | Location |
-| ------ | --- | -------- |
-| Boise State | `https://www.boisestate.edu/` | a hosting company, somewhere |
-| CDN | `https://example.com/` | served by a content delivery network |
-| Utah | `https://mirrors.xmission.com/debian/README` | Salt Lake City, UT |
-| California | `https://mirrors.ocf.berkeley.edu/debian/README` | Berkeley, CA |
-| New York | `https://mirrors.rit.edu/debian/README` | Rochester, NY |
-| Germany | `https://ftp.fau.de/debian/README` | Erlangen, Germany |
-| Japan | `https://ftp.jaist.ac.jp/debian/README` | Nomi, Japan |
+| Target | Host | Location |
+| ------ | ---- | -------- |
+| Boise State | `www.boisestate.edu` | a hosting company, somewhere |
+| CDN | `example.com` | served by a content delivery network |
+| Utah | `mirrors.xmission.com` | Salt Lake City, UT |
+| California | `mirrors.ocf.berkeley.edu` | Berkeley, CA |
+| New York | `mirrors.rit.edu` | Rochester, NY |
+| Germany | `ftp.fau.de` | Erlangen, Germany |
+| Japan | `ftp.jaist.ac.jp` | Nomi, Japan |
 
 And these are the broken ones, from [badssl.com](https://badssl.com/), the site
 from A9:
 
 ```text
-https://expired.badssl.com/
-https://wrong.host.badssl.com/
-https://self-signed.badssl.com/
-https://untrusted-root.badssl.com/
-https://revoked.badssl.com/
+expired.badssl.com
+wrong.host.badssl.com
+self-signed.badssl.com
+untrusted-root.badssl.com
+revoked.badssl.com
 ```
 
 ### What `measure.sh` must do
@@ -290,7 +315,8 @@ https://revoked.badssl.com/
   see what it measures without reading the whole thing.
 - **Write a header** before the first measurement: the vantage point name, the date
   and time in UTC (`date -u`), `hostname`, `uname -a`, the short git commit of the
-  code being run (`git rev-parse --short HEAD`), `openssl version`, the IPv4
+  code being run (`git rev-parse --short HEAD`), `openssl version`,
+  `curl --version`, the IPv4
   addresses and prefixes of the interfaces (`ip -4 addr`), the default route
   (`ip route`), and the neighbor table (`ip neigh`). On the laptop, add the link it is
   using. On Wi-Fi that is the 802.11 standard, band, channel and width, signal,
@@ -301,20 +327,27 @@ https://revoked.badssl.com/
   same thing.
 - **Run these sections, in this order,** each one starting with a marker line such
   as `=== handshake utah ===` and the time it started:
-  1. **Public address.** Fetch `https://checkip.amazonaws.com/` with `tlsload -o`
-     and print the address it returned.
+  1. **Public address.** Fetch `https://checkip.amazonaws.com/` with `curl` and
+     print the address it returned.
   2. **Who owns it.** Fetch
      `https://stat.ripe.net/data/network-info/data.json?resource=<address>` for your
      public address and for the address of every target, and
      `https://stat.ripe.net/data/as-overview/data.json?resource=AS<number>` for
-     every AS number those return, and print each JSON answer. Use `tlsload -o`
-     for these too. RIPEstat is the BGP data you used in A6.
-  3. **Handshakes.** Every target in the table, with `-4 -n 5`.
-  4. **Bad certificates.** Every `badssl.com` host, once, without `-k`. Print the
-     exit status after each one. Then `expired.badssl.com` once more with `-k`.
-  5. **Downloads.** `/debian/dists/trixie/main/binary-amd64/Packages.gz` from Utah
-     and from Japan, with `-4 -n 2`. It is about 13 MB, and from Japan it can take
-     30 seconds or more per trial.
+     every AS number those return, and print each JSON answer. Use `curl` for these
+     too, and the addresses `tlscheck` printed for the targets. RIPEstat is the BGP
+     data you used in A6.
+  3. **Handshakes.** Every target in the table, with `tlscheck -4 -n 5`.
+  4. **Bad certificates.** Every `badssl.com` host, once, with `tlscheck -4`. Print
+     the exit status after each one. `badssl.com` sometimes drops a connection
+     partway through the handshake, so if one exits with status 1, try it once
+     more.
+  5. **Downloads.** `/debian/dists/trixie/main/binary-amd64/Packages.gz` from
+     `https://mirrors.xmission.com` (Utah) and `https://ftp.jaist.ac.jp` (Japan),
+     twice each, with `curl -4 -o /dev/null`. Use `-w` to print the times curl
+     measured (`time_namelookup`, `time_connect`, `time_appconnect`,
+     `time_starttransfer` and `time_total`), the 4-tuple, the HTTP status, and the
+     bytes and speed of the download. The file is about 13 MB, and from Japan it
+     can take 30 seconds or more per trial.
   6. **Route.** `mtr -n -z -T -P 443 -r -c 3` to `mirrors.xmission.com` and to
      `ftp.jaist.ac.jp`, the command from A6. It works on Onyx. Your laptop and the
      Codespace may not have `mtr`, or may need `sudo` to run it. Either way, print
@@ -322,7 +355,7 @@ https://revoked.badssl.com/
   7. **Neighbors again.** The neighbor table one more time, now that the run has
      talked to the gateway plenty.
 - **Keep going when a target fails.** A mirror that is down or slow, or a
-  `badssl.com` host that `tlsload` refuses, should not end the run. Print the exit
+  `badssl.com` host that `tlscheck` fails, should not end the run. Print the exit
   status and move on to the next target.
 - **Save everything.** Both stdout and stderr go to the screen and to
   `measurements-<vantage>.txt` (use `tee`), replacing the file from any earlier run.
@@ -381,13 +414,15 @@ right size for most questions.
    for the other one (an 802.11 frame if you were on a cable, an Ethernet frame if
    you were on Wi-Fi). What fraction of the bytes on the link is the file itself in
    each case? (sections 1.5, 3.5, 6.3, 7.3 and 8.6)
-2. **Counting round trips.** Count the round trips `tlsload` spends from the
-   start of the DNS lookup to the first byte of the README, and compare that with
-   the plain HTTP count from section 2.2 (or your X1 question 9). Then, using your
-   minimum connect time as the RTT, predict the first byte time for Utah and for
-   Japan from your laptop, and compare with what you measured. If they do not
-   match, find out why. Section 3.5 is a good place to start, and you can test
-   your answer by changing one socket option in `tlsload`.
+2. **Counting round trips.** Take curl's times for the `Packages.gz` download from
+   Utah and from Japan, from your laptop. They are running totals from the start,
+   so subtract to get each step: the DNS lookup, the TCP handshake, the TLS
+   handshake, and the wait from the end of the handshake to the first byte. Using
+   your minimum connect time from `tlscheck` as the RTT, how many round trips is
+   each step? Compare the total with the plain HTTP count from section 2.2 (or
+   your X1 question 9). Then compare curl's TLS handshake time to Japan with
+   `tlscheck`'s. If they differ by about a round trip, question 11 has the reason.
+   (sections 2.2, 3.5 and 8.6)
 
 ### Chapter 5 - The network layer, control plane
 
@@ -469,11 +504,14 @@ right size for most questions.
     prediction about the three vantage points right? How many days is each leaf
     certificate valid in total, and why would a CA issue certificates that short
     on purpose? (section 8.3)
-14. **Five ways to fail.** For each `badssl.com` host, give the exit status and the
-    reason `tlsload` printed, which check in the chain failed, and which property
-    from section 8.1 that check protects. One of the five was accepted. Which one,
-    and what would `tlsload` have to do to catch it? Finally, what did `-k` give up
-    for `expired.badssl.com`, given that the connection was still encrypted?
+14. **Five ways to fail.** For each `badssl.com` host, give the exit status, which
+    of your four checks failed, and which property from section 8.1 each failed
+    check protects. Did OpenSSL's verdict agree with yours every time? One of the
+    five passed every check. Which one, and what would `tlscheck` have to do to
+    catch it? Finally, for `untrusted-root.badssl.com` your links check passed,
+    so every signature in that chain checks out. Why is a chain that holds
+    together perfectly still worth nothing without the root check? (sections 8.1
+    and 8.3)
 15. **What the network still sees.** Pick the vantage point behind a NAT. List
     everything the person running that network could still learn about your Japan
     download even though it used TLS: the addresses and ports, the name of the
@@ -498,7 +536,7 @@ Upload these files directly to the Canvas assignment. Do not zip them.
 
 | File | What it shows |
 | ---- | ------------- |
-| `tlsload.c` and `Makefile` | The program your agent helped you build |
+| `tlscheck.c` and `Makefile` | The program your agent helped you build |
 | `measure.sh` | The script that ran your measurements |
 | `measurements-laptop.txt`, `measurements-onyx.txt`, `measurements-codespace.txt` | The raw output, unedited |
 | `session-*.md` | Every exported agent session |
@@ -508,7 +546,7 @@ Upload these files directly to the Canvas assignment. Do not zip them.
 
 | # | Criterion | Points |
 | - | --------- | ------ |
-| 1 | `tlsload` meets the specification and builds with no warnings on Codespaces and Onyx | 20 |
+| 1 | `tlscheck` meets the specification and builds with no warnings on Codespaces and Onyx | 20 |
 | 2 | Session logs show the agent built the tool and the predictions were logged before measuring | 10 |
 | 3 | Measurements are complete: three vantage points, every section, raw output | 15 |
 | 4 | Looking back: encapsulation and counting round trips | 15 |
@@ -528,28 +566,42 @@ before X2 is published. As with X1, the agent removes the C as a barrier and the
 grade rests on analysis tied to measurements nobody else has.
 
 **The reference solution is the private repository `shanep/CS425-x2-solution`.**
-It has `tlsload.c` (about 400 lines of C), the `Makefile`, `measure.sh`, unedited
-runs from a campus laptop on a cable and from Onyx, and a `report.md` that answers
-every question from those runs. Its README lists what to expect when grading. The
-Codespace run is still missing from it.
+It has `tlscheck.c` (about 400 lines of C), the `Makefile`, `measure.sh`, an
+unedited run from my laptop on home Wi-Fi, and a `report.md` that answers every
+question. Its README lists what to expect when grading. The Onyx and Codespace runs
+still need doing with `tlscheck` (Onyx was not reachable from off campus).
 
-**The first byte takes two round trips, not one.** The client sends its TLS
-Finished and then the `GET` as two small segments, and Nagle's algorithm holds the
-`GET` until the Finished is acknowledged. From campus, Germany was 291.5 ms against
-a 145.9 ms connect, and `TCP_NODELAY` brings it down to 146.0 ms. Question 2
-hints at it (section 3.5 and "one socket option"). A student who predicts one round
-trip and explains the second has it right, and it makes a good Task 6 answer.
+**Why `tlscheck` and not an HTTPS client.** The first draft of X2 had students
+build `tlsload`, which was X1's `pageload` with TLS added, so an X1 student could
+start most of the way there. `tlscheck` speaks no HTTP and makes the four
+certificate checks itself, so none of `pageload` carries over, and the Chapter 8
+questions rest on code the student had to understand.
+
+**The root check has a trap, on purpose.** `example.com` sends four certificates,
+and the last one is the SSL.com root cross-signed by Comodo's old AAA Certificate
+Services, which is not in a modern trust store. A root check that only looks at the
+last certificate fails `example.com` while OpenSSL says ok. The spec says to walk up
+from the leaf, and the `openssl` line makes the disagreement obvious. A student who
+hit it and fixed it has a great Task 6 answer. `expired.badssl.com` is the same
+shape: its chain ends at the long-gone AddTrust root, so only the dates check fails.
+
+**curl's first byte is one round trip after the handshake.** curl sets
+`TCP_NODELAY`, so its `GET` goes out right away. From my laptop, Utah finished the
+handshake at 91 ms and had the first byte at 135 ms (44 ms against a 42 ms RTT),
+and Japan went from 804 ms to 1,069 ms (265 ms against 252 ms). So question 2 adds
+up to one RTT for TCP, one for TLS (two for Japan, question 11) and one for the
+request, plus DNS.
 
 **Reference run.** From my laptop on home Wi-Fi (802.11ax, 5 GHz channel 36 at
-80 MHz, -37 dBm signal, -91 dBm noise, 1200 Mbit/s transmit rate), behind a NAT
-with local address `192.168.4.27`, on December 6, 2026.
+80 MHz, -64 dBm signal, -90 dBm noise, 408 Mbit/s transmit rate), behind a NAT
+with local address `192.168.4.27`, on December 7, 2026.
 
 | Target | Min connect | Min handshake | Ratio | Group |
 | ------ | ----------- | ------------- | ----- | ----- |
-| CDN (`example.com`) | 14.9 ms | 21.5 ms | 1.4 | X25519MLKEM768 |
-| Utah | 42.4 ms | 47.2 ms | 1.1 | X25519MLKEM768 |
-| Germany | 172.5 ms | 180.1 ms | 1.0 | x25519 |
-| Japan | 270.7 ms | 557.5 ms | 2.1 | secp256r1 |
+| CDN (`example.com`) | 15.0 ms | 22.6 ms | 1.5 | X25519MLKEM768 |
+| Utah | 41.9 ms | 46.2 ms | 1.1 | X25519MLKEM768 |
+| Germany | 171.9 ms | 175.8 ms | 1.0 | x25519 |
+| Japan | 252.0 ms | 505.7 ms | 2.0 | secp256r1 |
 
 Japan is the interesting row for question 11. A recent OpenSSL offers key shares
 for X25519MLKEM768 and x25519. The JAIST server only wants P-256, so it answers
@@ -560,9 +612,11 @@ shares, so the ratio can differ by vantage point, which is the point of the last
 part of the question. For the CDN the ratio is above 1 because the handshake is
 small next to the crypto and server time at 15 ms.
 
-`Packages.gz` over HTTPS (13,335,627 bytes): Utah 526 ms at 203 Mbit/s, Japan
-16.2 s at 6.6 Mbit/s. The Wi-Fi link ran at 1200 Mbit/s, so it was not the
-bottleneck for either. For question 1, a 1,460 byte MSS with 12 bytes of
+`Packages.gz` with curl (13,335,627 bytes): Utah 0.71 s at 18.9 MB/s (151 Mbit/s),
+Japan 16.8 s at 0.79 MB/s (6.3 Mbit/s). curl reports bytes per second, so watch
+for students who forget the factor of 8. The Wi-Fi link ran at 408 Mbit/s, so it
+was not the bottleneck for either. curl's own Japan handshake took 535 ms, two
+round trips too, since the Mac's curl (LibreSSL) also gets a HelloRetryRequest. For question 1, a 1,460 byte MSS with 12 bytes of
 options leaves 1,448 bytes of TCP payload, and a little less than that is file,
 because each TLS record adds a 5 byte header, a 1 byte content type and a 16 byte
 tag (22 bytes per record of up to 16 KB, so about 2 bytes per segment). That sits
@@ -577,9 +631,10 @@ RIPEstat from my laptop: JAIST is AS 17932 (`150.65.0.0/16`), XMission AS 6315
 front of Pantheon). `example.com` resolved to `172.66.147.243` and `104.20.23.154`,
 Cloudflare anycast. Boise State itself is AS 46662 (`132.178.0.0/16`), from A6.
 
-`revoked.badssl.com` is accepted by `tlsload`, by `curl` and by `openssl`, because
-none of them check revocation by default. That is the answer to the "one of the
-five was accepted" part of question 14. Catching it needs a CRL or OCSP check,
+`revoked.badssl.com` passes `tlscheck`, `curl` and `openssl`, because none of them
+check revocation by default. That is the answer to the "one of the five passed"
+part of question 14. The other four fail exactly one check each: expired the
+dates, wrong.host the name, and self-signed and untrusted-root the root. Catching it needs a CRL or OCSP check,
 and the short certificate lifetimes in question 13 are the industry's answer to
 revocation being checked so rarely.
 
@@ -592,8 +647,14 @@ row that is mostly right.
 **Things to check before publishing, and things students hit.**
 
 - OpenSSL headers in a fresh Codespace (`libssl-dev`). Onyx has them
-  (`/usr/include/openssl/ssl.h`, OpenSSL 3.5.9), and the reference builds there with
-  no warnings, checked December 6, 2026.
+  (`/usr/include/openssl/ssl.h`, OpenSSL 3.5.9). The old `tlsload` reference built
+  there with no warnings on December 6, 2026. Build `tlscheck` there too before
+  publishing.
+- `badssl.com` is flaky. In the reference run, two of the five hosts dropped the
+  connection partway through the handshake and some connects took 1 to 7 s (lost
+  SYNs). That is why `measure.sh` tries a host once more when it exits with
+  status 1. A connect of about 1 s is a SYN retransmitted after the initial
+  timeout, which is a nice thing for a student to notice.
 - `mtr` on Onyx works, checked December 6, 2026. It is the only vantage point
   question 4 depends on. `mtr -z` names almost none of the ASes, so students look
   the hops up in RIPEstat. From Onyx, Japan goes out through IRON (AS 46435),
