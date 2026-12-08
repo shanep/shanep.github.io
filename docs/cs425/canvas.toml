@@ -126,8 +126,6 @@ files = [
     "activities/a4-worksheet.pdf",
     "activities/a5-worksheet.pdf",
     "activities/a6-worksheet.pdf",
-    "activities/a7-worksheet.pdf",
-    "activities/a9-worksheet.pdf",
     # P2's diagrams, linked the same way from docs/public/cs425/assignments/.
     "assignments/p2-setup.svg",
     "assignments/p2-window.svg",
@@ -137,17 +135,16 @@ files = [
     "assignments/cs425_relay.py",
     # P4's captures, built by scripts/make-zip.sh in the CS425-p4-solution repo.
     "assignments/p4-captures.zip",
-    # A8's worksheet, and the meter students download onto Onyx and run.
-    "activities/a8-worksheet.pdf",
-    "activities/tcpmeter.py",
 ]
 
 [layout.gradable]
 # Take home mini-labs (m1-*.md) sit beside the projects and count in the same
 # group, so one glob catches both. X1, the midterm alternative, is a project by
 # kind too, and its override below files it into the Midterm group.
+# A7 to A9 were deleted from Canvas on purpose and stay on the website only, so
+# the lab glob stops at A6 and their module items list only the slides.
 project    = "assignments/[pmx][0-9]*.md"
-lab        = "activities/a[0-9]*.md"
+lab        = "activities/a[1-6]-*.md"
 extra      = "extra-credit/ec-*.md"
 discussion = "discussions/*.md"
 
@@ -186,7 +183,7 @@ due = "wed 23:59"
 due = "tue 23:59"
 
 # The activities below were moved in Canvas after class, so these set the dates
-# students were given. Each is due the day shown with no grace period, except A7.
+# students were given. Each is due the day shown with no grace period.
 # A4 is due Tuesday of week 9, Oct 20.
 [override."activities/a4-where-does-it-go.md"]
 due = "tue 23:59"
@@ -197,11 +194,6 @@ due = "fri 23:59"
 
 [override."activities/a6-who-carries-your-packets.md"]
 due = "fri 23:59"
-
-# A7 is due Thursday of week 12, Nov 12, with one day of grace.
-[override."activities/a7-one-hop-at-a-time.md"]
-due        = "thu 23:59"
-grace_days = 1
 
 # M1 is a one hour take home mini-lab, due Thursday of week 6 (Oct 1) with the
 # usual two days of grace, rather than on a project Tuesday.
@@ -316,7 +308,6 @@ title  = "Week 12: The Link Layer and LANs"
 page   = "notes/ch06-link.md"
 items  = [
     { url = "https://shanepanter.com/cs425/activities/slides-a7", title = "A7 Slides" },
-    "activities/a7-one-hop-at-a-time.md",
 ]
 canvas = [{ quiz = 395701, title = "Chapter 6 - Knowledge Check" }]
 
@@ -329,7 +320,6 @@ items = [
     { quiz = 395702, title = "Chapter 7 - Knowledge Check" },
     "assignments/p4.md",
     { url = "https://shanepanter.com/cs425/activities/slides-a8", title = "A8 Slides" },
-    "activities/a8-noisy-link.md",
 ]
 
 # The module names count calendar weeks, so Thanksgiving is week 14 here. The
@@ -347,7 +337,6 @@ title = "Week 15-16: Security in Computer Networks"
 page  = "notes/ch08-security.md"
 items = [
     { url = "https://shanepanter.com/cs425/activities/slides-a9", title = "A9 Slides" },
-    "activities/a9-who-are-you-talking-to.md",
     "extra-credit/ec-evaluation.md",
     "extra-credit/ec-typos.md",
     "extra-credit/ec-krascha.md",

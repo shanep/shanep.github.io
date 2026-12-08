@@ -333,14 +333,6 @@
         "url": "https://shanepanter.com/cs425/activities/slides-a7"
       },
       {
-        "kind": "assignment",
-        "title": "A7 - One Hop at a Time",
-        "path": "activities/a7-one-hop-at-a-time",
-        "due_at": "2026-11-12T23:59:00-07:00",
-        "points": 20.0,
-        "canvas_id": ""
-      },
-      {
         "kind": "quiz",
         "title": "Chapter 6 - Knowledge Check",
         "path": "",
@@ -385,14 +377,6 @@
         "points": null,
         "canvas_id": "",
         "url": "https://shanepanter.com/cs425/activities/slides-a8"
-      },
-      {
-        "kind": "assignment",
-        "title": "A8 - TCP on a Noisy Link",
-        "path": "activities/a8-noisy-link",
-        "due_at": "2026-11-19T23:59:00-07:00",
-        "points": 20.0,
-        "canvas_id": ""
       }
     ]
   },
@@ -428,14 +412,6 @@
         "points": null,
         "canvas_id": "",
         "url": "https://shanepanter.com/cs425/activities/slides-a9"
-      },
-      {
-        "kind": "assignment",
-        "title": "A9 - Who Are You Really Talking To?",
-        "path": "activities/a9-who-are-you-talking-to",
-        "due_at": "2026-12-03T23:59:00-07:00",
-        "points": 20.0,
-        "canvas_id": ""
       },
       {
         "kind": "assignment",
