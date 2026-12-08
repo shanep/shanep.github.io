@@ -475,16 +475,16 @@
       "kind": "assignment",
       "page_url": "",
       "synced": {
-        "at": "2026-12-07T01:27:56.271Z",
+        "at": "2026-12-08T00:20:20.625Z",
         "canvas": {
-          "body": "a960ee83bd220e81",
-          "rubric": "0e49dfa9ae0136bd",
-          "settings": "0d099de20dc8a5ae"
+          "body": "f3ed15d061c6bae9",
+          "rubric": "58bdd733839a7e88",
+          "settings": "f3f770dd584e0d9e"
         },
         "repo": {
-          "body": "c6d5aaa4419d64f5",
-          "rubric": "0e49dfa9ae0136bd",
-          "settings": "0d099de20dc8a5ae"
+          "body": "7eed1d65844e8147",
+          "rubric": "58bdd733839a7e88",
+          "settings": "f3f770dd584e0d9e"
         }
       },
       "title": "X2 - Final Alternative: Anatomy of a Secure Connection"
