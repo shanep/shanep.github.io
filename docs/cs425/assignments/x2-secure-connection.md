@@ -610,8 +610,9 @@ Japan is the interesting row for question 11. A recent OpenSSL offers key shares
 for X25519MLKEM768 and x25519. The JAIST server only wants P-256, so it answers
 with a HelloRetryRequest and the handshake costs a second round trip
 (`openssl s_client -trace` shows a `key_share` of length 2 naming `secp256r1`).
-Onyx and a Codespace (whose `libssl-dev` is OpenSSL 3.0.13) offer only x25519, and
-JAIST sends them back for P-256 too, so Japan takes two round trips at every vantage
+Onyx and a Codespace (whose `libssl-dev` is OpenSSL 3.0.13) have no ML-KEM hybrid
+and send a key share only for x25519, while still listing P-256 as supported. JAIST
+asks them to retry with a P-256 share too, so Japan takes two round trips at every vantage
 point: 218.4 ms against a 106.7 ms connect in the Codespace. A student who expects
 the answer to differ by vantage point and finds it does not, and says why, has the
 last part of the question right. For the CDN the ratio is above 1 because the handshake is
