@@ -45,8 +45,8 @@ Landed. Every diagram is a spec drawn by
 `docs/.vitepress/theme/components/workflow/render.ts`, styled by `diagram.css` (light and dark,
 7:1 text). Region tones: mac blue, github purple, cloud orange, users green, canvas red. Any
 other color needs a `key` node, or the renderer throws. Course diagrams live in a course's
-`diagrams.ts` (`docs/cs425/assignments/diagrams.ts` has the three P2 ones) and
-`npm run diagrams:export` writes them to `docs/public/cs425/assignments/p2-*.svg`, light only.
+`diagrams.ts` (`docs/cs425/assignments/diagrams.ts` has the P2 and G ones) and
+`npm run diagrams:export` writes them to `docs/public/cs425/assignments/` (`p2-*.svg` and `g-*.svg`), light only.
 `npm run diagrams` checks for stale files and layout faults, and `-- --shots <dir>` saves
 pictures. The `## Diagrams` section of CLAUDE.md is the rule.
 
