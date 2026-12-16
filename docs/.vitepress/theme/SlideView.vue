@@ -131,6 +131,7 @@ onUnmounted(() => {
   align-items: center;
   gap: 0.4rem;
   margin: 1rem 0 1.5rem;
+  min-height: 44px;
   padding: 0.4rem 1rem;
   border-radius: 6px;
   border: 1px solid var(--vp-c-brand-1);
