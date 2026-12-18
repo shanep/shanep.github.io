@@ -77,11 +77,13 @@ A rough course outline is shown below.
 - Introduction
   - General introduction and policy
   - Form teams for those who want to work together.
-- CS208 Review
-  - HTML
-  - CSS
-  - JavaScript
-  - Database
+- Labs, weeks 1 to 5, one a week
+  - Lab 1: Developer setup
+  - Lab 2: HTML and accessibility
+  - Lab 3: CSS and layout
+  - Lab 4: JavaScript objects
+  - Lab 5: Asynchronous JavaScript and fetch
+  - CS208 database review
 - Project Specification
   - Write your project specification
     - You must submit it for approval
@@ -94,6 +96,8 @@ A rough course outline is shown below.
     - Configure SSH access for your personal EC2 instance
     - Set up your AWS Server (log in to AWS Innovation Sandbox with your Boise State credentials)
   - Ensure you can SSH into your EC2 instance
+- Exam, week 8
+  - One exam on the lab material, in Canvas with Respondus LockDown Browser and without AI
 - Initial Deployment
   - Get a simple "Hello World" application up and running using your tech stack on your **local
     machine.**
@@ -116,9 +120,14 @@ A rough course outline is shown below.
 
 | Group                     | Weight |
 | ------------------------- | ------ |
-| Assignments               | 30%    |
-| Final Project             | 50%    |
+| Assignments               | 15%    |
+| Labs                      | 15%    |
+| Exam                      | 10%    |
+| Final Project             | 40%    |
 | Final Project Checkpoints | 20%    |
+
+The exam is the only work in this course done without AI. Everything else follows the AI policy
+below.
 
 <!--@include: ../../parts/syllabus-boiler.md-->
 

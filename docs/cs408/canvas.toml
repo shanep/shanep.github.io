@@ -1,23 +1,23 @@
 # Canvas configuration for CS408 - Full Stack Web Development
 #
-# This file was written to match Canvas course 48195 as it stood on 2026-10-04,
-# so a push changes nothing students can see. Every date, group and module below
-# was read from that course.
+# Spring 2027. Fall 2026 ran in course 48195, which is finished: never push this
+# file there. The labs came from the old sandbox course 31214 and the look from
+# the Boise State Online shell, the same as CS331.
 #
 #   edutools dates   docs/cs408 --show
-#   edutools push    docs/cs408 --course 48195 --dry-run
+#   edutools push    docs/cs408 --course <spring 2027 id> --dry-run
 
 [term]
 timezone                = "America/Boise"
-first_monday            = 2026-08-24   # first Monday of instruction, Fall 2026
+first_monday            = 2027-01-11   # first Monday of instruction, Spring 2027
 weeks                   = 15
-break_after_week        = 13           # Thanksgiving break, Nov 23-27 2026
-# Instruction ends Friday December 11, but the final week's work closes on
-# Sunday December 13 in Canvas, and edutools never locks anything after this
-# date. It is the Sunday so the two days of grace survive.
-last_day_of_instruction = 2026-12-13
-finals_start            = 2026-12-14
-finals_end              = 2026-12-18
+break_after_week        = 9            # spring break, Mar 15-19 2027
+# Instruction ends Friday April 30, but the final week's work closes on Sunday
+# May 2 in Canvas, and edutools never locks anything after this date. It is the
+# Sunday so the two days of grace survive.
+last_day_of_instruction = 2027-05-02
+finals_start            = 2027-05-03
+finals_end              = 2027-05-07
 # Grades are weighted by Canvas assignment group, so there is no fixed point
 # total to check against.
 total_points            = 0
@@ -42,12 +42,26 @@ grace_days = 2
 
 [[group]]
 name   = "Assignments"
-weight = 30
+weight = 15
+kinds  = []
+
+# The five labs from the old sandbox, weeks 1 to 5, before the project starts.
+[[group]]
+name   = "Labs"
+weight = 15
+kinds  = []
+
+# One lockdown exam, so every student is measured once without AI. It is a
+# Canvas quiz with LockDown Browser on, built from the sandbox question banks,
+# which are not in this public repo.
+[[group]]
+name   = "Exam"
+weight = 10
 kinds  = []
 
 [[group]]
 name   = "Final Project"
-weight = 50
+weight = 40
 kinds  = ["project"]
 
 [[group]]
@@ -74,10 +88,22 @@ pages = [
     "getting-started.md",
     "instructor.md",
     "notes/*.md",
+    # Instructor-only pages shared by every course, through symlinks to
+    # shared/instructor-resources/. The website excludes them, so these only ever
+    # reach Canvas, in a never_publish module.
+    "instructor-resources/*.md",
+    # Student-facing pages shared by every course, through the course-resources
+    # symlink to shared/course-resources/. Course Questions is not here: CS408
+    # has its own, for extra credit, in discussions/.
+    "course-resources/canvas-resources.md",
+    "course-resources/online-success-resources.md",
+    "course-resources/technology-support.md",
 ]
 files = [
     "images/*.png",
     "images/*.jpg",
+    # The starter files for Labs 2 and 3.
+    "files/*.zip",
 ]
 
 [layout.gradable]
@@ -109,6 +135,22 @@ grace_days = 3
 due = "sat 23:59"
 
 # Groups other than the one the file's kind lands in.
+# The labs go in their own group.
+[override."assignments/01-09-lab-1-developer-setup.md"]
+group = "Labs"
+
+[override."assignments/02-04-lab-2-html-and-accessibility.md"]
+group = "Labs"
+
+[override."assignments/03-02-lab-3-css-and-layout.md"]
+group = "Labs"
+
+[override."assignments/04-02-lab-4-javascript-objects.md"]
+group = "Labs"
+
+[override."assignments/05-02-lab-5-async-javascript-and-fetch.md"]
+group = "Labs"
+
 [override."discussions/01-04-ai-web-development-and-job-security.md"]
 group = "Assignments"
 
@@ -144,10 +186,33 @@ group = "Extra Credit"
 # to Canvas by title, so these must match character for character.
 # ---------------------------------------------------------------------------
 
+# Heading icons, as the Boise State Online shell draws them: a 45x35 image in
+# front of a section heading. edutools uploads each file below and inserts an
+# <img class="cs-icon"> into every h2 or h3 whose text matches the key (case is
+# ignored, * matches anything, first match wins). The images are the shell's own
+# icon set, pulled from course 52107 into docs/public/icons/, which every course
+# shares: docs/cs408/icons is a symlink to it. Only the icons named here upload.
+
+# ---------------------------------------------------------------------------
+
+# The shell's Instructor Resources module, from the shared pages. never_publish
+# keeps it and its pages unpublished on every push, whatever the flags.
+[[module]]
+title = "Instructor Resources (leave unpublished)"
+never_publish = true
+items = [
+    "instructor-resources/instructor-guide.md",
+    "instructor-resources/course-suggestions.md",
+    "instructor-resources/learning-opportunities.md",
+]
+
 [[module]]
 title = "Course Resources"
 items = [
     "instructor.md",
+    "course-resources/canvas-resources.md",
+    "course-resources/online-success-resources.md",
+    "course-resources/technology-support.md",
     "discussions/course-questions.md",
 ]
 
@@ -155,6 +220,8 @@ items = [
 title = "Week 1 - Introduction and Overview"
 items = [
     "notes/01-01-readme-introduction.md",
+    # Both quiz ids are Fall 2026 quizzes in 48195. Copy the two quizzes into the
+    # Spring 2027 course and put their new ids here before the first push.
     { quiz = 368501, title = "01.02 Syllabus Quiz (15 - 30 min)" },
     "discussions/01-03-class-introductions.md",
     "discussions/01-04-ai-web-development-and-job-security.md",
@@ -163,6 +230,8 @@ items = [
     { header = "CS208 - Material" },
     "notes/01-07-cs208-html.md",
     "notes/01-08-cs208-css-and-accessibility.md",
+    { header = "Labs" },
+    "assignments/01-09-lab-1-developer-setup.md",
 ]
 
 [[module]]
@@ -171,6 +240,7 @@ items = [
     "notes/02-01-cs208-javascript.md",
     "assignments/02-02-database-lab.md",
     { quiz = 368499, title = "02.03  CS208 Review - Practice Quiz (5 - 6 hrs)" },
+    "assignments/02-04-lab-2-html-and-accessibility.md",
 ]
 
 [[module]]
@@ -178,13 +248,16 @@ title = "Weeks 3 and 4 - Tech Stack and MiniLab"
 items = [
     "notes/03-00-readme.md",
     "discussions/03-01-tech-stack-survey.md",
+    "assignments/03-02-lab-3-css-and-layout.md",
     "assignments/04-01-mini-lab-warmup.md",
+    "assignments/04-02-lab-4-javascript-objects.md",
 ]
 
 [[module]]
 title = "Week 5 and 6 - Project Specification"
 items = [
     "assignments/05-01-project-specification.md",
+    "assignments/05-02-lab-5-async-javascript-and-fetch.md",
     "discussions/06-01-project-specification-peer-review.md",
     "assignments/06-02-project-specification.md",
 ]
@@ -197,6 +270,10 @@ items = [
     { url = "https://youtu.be/1WqQ2r7LHLM?si=cvB3vuCvGFZgfMqs", title = "Create EC2 VM and deploy Example App Walkthrough" },
 ]
 
+# The exam is week 8, after the five labs it covers. It is a Canvas quiz with
+# LockDown Browser, so it is added here by id once it exists in the Spring 2027
+# course: { quiz = <id>, title = "08.00 Exam" }. quizzes/08-00-exam.md
+# describes it on the website.
 [[module]]
 title = "Week 8 - 15 - Final Project implementation"
 items = [

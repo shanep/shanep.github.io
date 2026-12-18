@@ -462,6 +462,15 @@ function cs408(): DefaultTheme.SidebarItem[] {
       ]
     },
     {
+      text: 'Course Resources',
+      collapsed: true,
+      items: [
+        { text: 'Canvas Resources',           link: 'course-resources/canvas-resources' },
+        { text: 'Online Success Resources',   link: 'course-resources/online-success-resources' },
+        { text: 'Technology Support',         link: 'course-resources/technology-support' },
+      ]
+    },
+    {
       text: 'Readings',
       collapsed: false,
       items: [
@@ -473,6 +482,17 @@ function cs408(): DefaultTheme.SidebarItem[] {
         { text: '03.00 README',                       link: 'notes/03-00-readme' },
         { text: '08.00 README',                       link: 'notes/08-00-readme' },
         { text: 'Checkpoint Example Post',            link: 'notes/final-project-checkpoint-example-post' },
+      ]
+    },
+    {
+      text: 'Labs',
+      collapsed: false,
+      items: [
+        { text: '01.09 Lab 1 - Developer Setup',          link: 'assignments/01-09-lab-1-developer-setup' },
+        { text: '02.04 Lab 2 - HTML and Accessibility',   link: 'assignments/02-04-lab-2-html-and-accessibility' },
+        { text: '03.02 Lab 3 - CSS and Layout',           link: 'assignments/03-02-lab-3-css-and-layout' },
+        { text: '04.02 Lab 4 - JavaScript Objects',       link: 'assignments/04-02-lab-4-javascript-objects' },
+        { text: '05.02 Lab 5 - Async JavaScript and Fetch', link: 'assignments/05-02-lab-5-async-javascript-and-fetch' },
       ]
     },
     {
@@ -516,6 +536,7 @@ function cs408(): DefaultTheme.SidebarItem[] {
       items: [
         { text: '01.02 Syllabus Quiz',                link: 'quizzes/01-02-syllabus-quiz' },
         { text: '02.03 CS208 Review Practice Quiz',   link: 'quizzes/02-03-cs208-review-practice-quiz' },
+        { text: '08.00 Exam',                         link: 'quizzes/08-00-exam' },
       ]
     }
   ]

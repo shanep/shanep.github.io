@@ -11,10 +11,34 @@
         "canvas_id": ""
       },
       {
+        "kind": "page",
+        "title": "Canvas Resources",
+        "path": "course-resources/canvas-resources",
+        "due_at": null,
+        "points": null,
+        "canvas_id": ""
+      },
+      {
+        "kind": "page",
+        "title": "Boise State Online Success Resources",
+        "path": "course-resources/online-success-resources",
+        "due_at": null,
+        "points": null,
+        "canvas_id": ""
+      },
+      {
+        "kind": "page",
+        "title": "Technology Support",
+        "path": "course-resources/technology-support",
+        "due_at": null,
+        "points": null,
+        "canvas_id": ""
+      },
+      {
         "kind": "discussion",
         "title": "Course Questions",
         "path": "discussions/course-questions",
-        "due_at": "2026-12-11T23:59:00-07:00",
+        "due_at": "2027-04-30T23:59:00-06:00",
         "points": 16.0,
         "canvas_id": ""
       }
@@ -43,7 +67,7 @@
         "kind": "discussion",
         "title": "01.03 Class Introductions (30 min - 1 hr)",
         "path": "discussions/01-03-class-introductions",
-        "due_at": "2026-08-26T23:59:00-06:00",
+        "due_at": "2027-01-13T23:59:00-07:00",
         "points": 10.0,
         "canvas_id": ""
       },
@@ -51,7 +75,7 @@
         "kind": "discussion",
         "title": "01.04 AI, Web Development, and Job Security",
         "path": "discussions/01-04-ai-web-development-and-job-security",
-        "due_at": "2026-08-28T23:59:00-06:00",
+        "due_at": "2027-01-15T23:59:00-07:00",
         "points": 25.0,
         "canvas_id": ""
       },
@@ -59,7 +83,7 @@
         "kind": "assignment",
         "title": "01.05 Personalize Your Canvas Profile (15 min)",
         "path": "assignments/01-05-personalize-your-canvas-profile",
-        "due_at": "2026-08-28T23:59:00-06:00",
+        "due_at": "2027-01-15T23:59:00-07:00",
         "points": 5.0,
         "canvas_id": ""
       },
@@ -94,6 +118,22 @@
         "due_at": null,
         "points": null,
         "canvas_id": ""
+      },
+      {
+        "kind": "header",
+        "title": "Labs",
+        "path": "",
+        "due_at": null,
+        "points": null,
+        "canvas_id": ""
+      },
+      {
+        "kind": "assignment",
+        "title": "01.09 - Lab 1 - Developer Setup",
+        "path": "assignments/01-09-lab-1-developer-setup",
+        "due_at": "2027-01-15T23:59:00-07:00",
+        "points": 50.0,
+        "canvas_id": ""
       }
     ]
   },
@@ -112,7 +152,7 @@
         "kind": "assignment",
         "title": "02.02 Database Lab (4-8 hrs)",
         "path": "assignments/02-02-database-lab",
-        "due_at": "2026-09-04T23:59:00-06:00",
+        "due_at": "2027-01-22T23:59:00-07:00",
         "points": 50.0,
         "canvas_id": ""
       },
@@ -123,6 +163,14 @@
         "due_at": null,
         "points": null,
         "canvas_id": "368499"
+      },
+      {
+        "kind": "assignment",
+        "title": "02.04 - Lab 2 - HTML and Accessibility",
+        "path": "assignments/02-04-lab-2-html-and-accessibility",
+        "due_at": "2027-01-22T23:59:00-07:00",
+        "points": 50.0,
+        "canvas_id": ""
       }
     ]
   },
@@ -141,16 +189,32 @@
         "kind": "discussion",
         "title": "03.01 Tech Stack Survey",
         "path": "discussions/03-01-tech-stack-survey",
-        "due_at": "2026-09-11T23:59:00-06:00",
+        "due_at": "2027-01-29T23:59:00-07:00",
         "points": 100.0,
+        "canvas_id": ""
+      },
+      {
+        "kind": "assignment",
+        "title": "03.02 - Lab 3 - CSS and Layout",
+        "path": "assignments/03-02-lab-3-css-and-layout",
+        "due_at": "2027-01-29T23:59:00-07:00",
+        "points": 50.0,
         "canvas_id": ""
       },
       {
         "kind": "assignment",
         "title": "04.01 - Mini-Lab Warmup",
         "path": "assignments/04-01-mini-lab-warmup",
-        "due_at": "2026-09-18T23:59:00-06:00",
+        "due_at": "2027-02-05T23:59:00-07:00",
         "points": 100.0,
+        "canvas_id": ""
+      },
+      {
+        "kind": "assignment",
+        "title": "04.02 - Lab 4 - JavaScript Objects",
+        "path": "assignments/04-02-lab-4-javascript-objects",
+        "due_at": "2027-02-05T23:59:00-07:00",
+        "points": 50.0,
         "canvas_id": ""
       }
     ]
@@ -162,15 +226,23 @@
         "kind": "assignment",
         "title": "05.01 Project Specification",
         "path": "assignments/05-01-project-specification",
-        "due_at": "2026-09-25T23:59:00-06:00",
+        "due_at": "2027-02-12T23:59:00-07:00",
         "points": 60.0,
+        "canvas_id": ""
+      },
+      {
+        "kind": "assignment",
+        "title": "05.02 - Lab 5 - Asynchronous JavaScript and Fetch",
+        "path": "assignments/05-02-lab-5-async-javascript-and-fetch",
+        "due_at": "2027-02-12T23:59:00-07:00",
+        "points": 50.0,
         "canvas_id": ""
       },
       {
         "kind": "discussion",
         "title": "06.01 Project Specification Peer Review",
         "path": "discussions/06-01-project-specification-peer-review",
-        "due_at": "2026-10-02T23:59:00-06:00",
+        "due_at": "2027-02-19T23:59:00-07:00",
         "points": 100.0,
         "canvas_id": ""
       },
@@ -178,7 +250,7 @@
         "kind": "assignment",
         "title": "06.02 - Project Specification (Final Draft)",
         "path": "assignments/06-02-project-specification",
-        "due_at": "2026-10-07T23:59:00-06:00",
+        "due_at": "2027-02-24T23:59:00-07:00",
         "points": 40.0,
         "canvas_id": ""
       }
@@ -191,7 +263,7 @@
         "kind": "assignment",
         "title": "07.01 - Setup",
         "path": "assignments/07-01-setup",
-        "due_at": "2026-10-08T23:59:00-06:00",
+        "due_at": "2027-02-25T23:59:00-07:00",
         "points": 50.0,
         "canvas_id": ""
       },
@@ -199,7 +271,7 @@
         "kind": "assignment",
         "title": "07.02 - EC2 and Project Configuration",
         "path": "assignments/07-02-ec2-and-project-configuration",
-        "due_at": "2026-10-10T23:59:00-06:00",
+        "due_at": "2027-02-27T23:59:00-07:00",
         "points": 100.0,
         "canvas_id": ""
       },
@@ -229,7 +301,7 @@
         "kind": "discussion",
         "title": "08.01 Final Project Checkpoint 1",
         "path": "discussions/08-01-final-project-checkpoint-1",
-        "due_at": "2026-10-16T23:59:00-06:00",
+        "due_at": "2027-03-05T23:59:00-07:00",
         "points": 50.0,
         "canvas_id": ""
       },
@@ -237,7 +309,7 @@
         "kind": "discussion",
         "title": "09.01 Final Project Checkpoint 2",
         "path": "discussions/09-01-final-project-checkpoint-2",
-        "due_at": "2026-10-23T23:59:00-06:00",
+        "due_at": "2027-03-12T23:59:00-07:00",
         "points": 50.0,
         "canvas_id": ""
       },
@@ -245,7 +317,7 @@
         "kind": "discussion",
         "title": "10.01 Final Project Checkpoint 3",
         "path": "discussions/10-01-final-project-checkpoint-3",
-        "due_at": "2026-10-30T23:59:00-06:00",
+        "due_at": "2027-03-26T23:59:00-06:00",
         "points": 50.0,
         "canvas_id": ""
       },
@@ -253,7 +325,7 @@
         "kind": "discussion",
         "title": "11.01 Final Project Checkpoint 4",
         "path": "discussions/11-01-final-project-checkpoint-4",
-        "due_at": "2026-11-06T23:59:00-07:00",
+        "due_at": "2027-04-02T23:59:00-06:00",
         "points": 50.0,
         "canvas_id": ""
       },
@@ -261,7 +333,7 @@
         "kind": "discussion",
         "title": "12.01 Final Project Checkpoint 5",
         "path": "discussions/12-01-final-project-checkpoint-5",
-        "due_at": "2026-11-13T23:59:00-07:00",
+        "due_at": "2027-04-09T23:59:00-06:00",
         "points": 50.0,
         "canvas_id": ""
       },
@@ -269,7 +341,7 @@
         "kind": "discussion",
         "title": "13.01 Final Project Checkpoint 6",
         "path": "discussions/13-01-final-project-checkpoint-6",
-        "due_at": "2026-11-20T23:59:00-07:00",
+        "due_at": "2027-04-16T23:59:00-06:00",
         "points": 50.0,
         "canvas_id": ""
       },
@@ -277,7 +349,7 @@
         "kind": "discussion",
         "title": "14.01 Final Project Checkpoint 7",
         "path": "discussions/14-01-final-project-checkpoint-7",
-        "due_at": "2026-12-04T23:59:00-07:00",
+        "due_at": "2027-04-23T23:59:00-06:00",
         "points": 50.0,
         "canvas_id": ""
       }
@@ -290,7 +362,7 @@
         "kind": "discussion",
         "title": "16.01 Project Showcase (4 - 6 hrs)",
         "path": "discussions/16-01-project-showcase",
-        "due_at": "2026-12-11T23:59:00-07:00",
+        "due_at": "2027-04-30T23:59:00-06:00",
         "points": 200.0,
         "canvas_id": ""
       },
@@ -298,7 +370,7 @@
         "kind": "assignment",
         "title": "16.02 End of Semester Student Evaluation (15 min)",
         "path": "assignments/16-02-end-of-semester-student-evaluation",
-        "due_at": "2026-12-11T23:59:00-07:00",
+        "due_at": "2027-04-30T23:59:00-06:00",
         "points": 10.0,
         "canvas_id": ""
       },
@@ -306,7 +378,7 @@
         "kind": "assignment",
         "title": "16.03 Finding Typos, Bugs, and Improvements (15 min)",
         "path": "assignments/16-03-finding-typos-bugs-and-improvements",
-        "due_at": "2026-12-11T23:59:00-07:00",
+        "due_at": "2027-04-30T23:59:00-06:00",
         "points": 10.0,
         "canvas_id": ""
       },
@@ -314,7 +386,7 @@
         "kind": "assignment",
         "title": "16.04 Krascha's Verdict (15 min)",
         "path": "assignments/16-04-krascha",
-        "due_at": "2026-12-11T23:59:00-07:00",
+        "due_at": "2027-04-30T23:59:00-06:00",
         "points": 10.0,
         "canvas_id": ""
       }
