@@ -23,7 +23,7 @@ Each course lives in `docs/<course-id>/` and is the single source for both the w
 
 ```
 docs/<course>/
-  index.md          syllabus; also becomes the Canvas syllabus
+  index.md          syllabus; also becomes the Canvas syllabus (but see below)
   canvas.toml       term skeleton, date policies, Canvas module layout
   objectives.md     course learning outcomes (Canvas page)
   resources.md      textbook, tools, links (Canvas page)
@@ -33,6 +33,10 @@ docs/<course>/
   quizzes/          quiz-*.md (Canvas quizzes; see the quiz format below)
   discussions/      Canvas discussion topics
 ```
+
+Courses in the Boise State Online format (CS331 and CS408) open on Course Home instead: `index.md`
+is the Course Home page, and the syllabus is `syllabus.md`, named by `syllabus` in `[layout]`. Link
+to policies as `syllabus.md#ai-policy` in those two.
 
 Authoring rules that the Canvas push depends on:
 

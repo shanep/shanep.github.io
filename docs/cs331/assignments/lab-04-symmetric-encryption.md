@@ -135,7 +135,7 @@ One Canvas submission containing:
 ## AI disclosure
 
 You may use AI (artificial intelligence) tools on this assignment. If you do, add one or two sentences saying which tool and
-what for, per the [AI policy](../index.md#ai-policy).
+what for, per the [AI policy](../syllabus.md#ai-policy).
 
 The output you quote must come from running the script on your own machine.
 

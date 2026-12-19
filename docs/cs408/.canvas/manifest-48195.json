@@ -446,7 +446,7 @@
       },
       "title": "Getting Started Module Overview"
     },
-    "home.md": {
+    "index.md": {
       "canvas_id": "home-page",
       "extra": {},
       "kind": "page",
@@ -553,7 +553,7 @@
       },
       "title": "2026-09-04_13-19-10.png"
     },
-    "index.md": {
+    "syllabus.md": {
       "canvas_id": "48195",
       "extra": {},
       "kind": "syllabus",

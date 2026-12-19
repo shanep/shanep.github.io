@@ -1650,7 +1650,7 @@
       },
       "title": "Getting Started Overview"
     },
-    "home.md": {
+    "index.md": {
       "canvas_id": "home",
       "extra": {},
       "kind": "page",
@@ -1974,7 +1974,7 @@
       },
       "title": "me.jpg"
     },
-    "index.md": {
+    "syllabus.md": {
       "canvas_id": "52107",
       "extra": {},
       "kind": "syllabus",

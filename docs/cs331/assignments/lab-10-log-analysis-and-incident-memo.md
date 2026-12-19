@@ -202,7 +202,7 @@ code you used and the arithmetic in Step 4 question 4, followed by the memo from
 ## AI disclosure
 
 You may use AI (artificial intelligence) tools on this assignment. If you do, add one or two sentences saying which tool and
-what for, per the [AI policy](../index.md#ai-policy).
+what for, per the [AI policy](../syllabus.md#ai-policy).
 
 The findings in Steps 2 and 3 have to come out of the actual files. An AI tool that has not read
 them will invent plausible IP addresses and timestamps, and rows 2 and 3 are graded against what is

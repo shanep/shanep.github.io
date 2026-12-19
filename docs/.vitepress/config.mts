@@ -346,8 +346,8 @@ function cs331(): DefaultTheme.SidebarItem[] {
     {
       text: 'CS331',
       items: [
-        { text: 'Course Home',            link: 'home' },
-        { text: 'Syllabus',               link: 'index' },
+        { text: 'Course Home',            link: 'index' },
+        { text: 'Syllabus',               link: 'syllabus' },
         { text: 'Schedule',               link: 'schedule/index' },
         { text: 'Instructor Information', link: 'instructor' },
         { text: 'Objectives',             link: 'objectives' },
@@ -454,8 +454,8 @@ function cs408(): DefaultTheme.SidebarItem[] {
     {
       text: 'CS408',
       items: [
-        { text: 'Course Home',            link: 'home' },
-        { text: 'Syllabus',               link: 'index' },
+        { text: 'Course Home',            link: 'index' },
+        { text: 'Syllabus',               link: 'syllabus' },
         { text: 'Schedule',               link: 'schedule/index' },
         { text: 'Getting Started',        link: 'getting-started' },
         { text: 'Instructor Information', link: 'instructor' },

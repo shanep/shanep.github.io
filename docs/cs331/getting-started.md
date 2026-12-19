@@ -7,7 +7,7 @@ introductory activities to complete. They will take about one to two hours, depe
 online course experience and comfort with technology, and they are designed to familiarize you
 with the resources that will make the rest of the semester easier.
 
-Start with the [syllabus](index.md). Its Course Workflow section explains the rhythm every week
+Start with the [syllabus](syllabus.md). Its Course Workflow section explains the rhythm every week
 follows, and nothing in this course spans more than one week.
 
 ## Assignments and Tasks

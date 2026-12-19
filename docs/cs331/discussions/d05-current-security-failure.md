@@ -131,7 +131,7 @@ employees of the organization, even where reporting does.
 ## AI disclosure
 
 You may use AI (artificial intelligence) tools. If you do, add a sentence saying which and what for, per the
-[AI policy](../index.md#ai-policy).
+[AI policy](../syllabus.md#ai-policy).
 
 The same caution as D4: AI tools invent timelines and invent details. Every factual claim in parts
 1 and 2 must be supported by your linked source.

@@ -37,6 +37,6 @@ A security course adds three rules of its own, which apply to every discussion i
 General questions about the course, an assignment, or a due date belong in the **Course
 Questions** discussion, where the answer helps everyone. Anything about your own grade, or any
 other personal matter, goes to me directly by email or Canvas message, as the
-[Communication Policy](index.md#communication-policy) describes.
+[Communication Policy](syllabus.md#communication-policy) describes.
 
 <p class="cs-next">Select <strong>Next</strong> to continue</p>

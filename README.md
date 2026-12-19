@@ -52,7 +52,8 @@ Each course lives in `docs/<course-id>/` and is the single source for both the w
 
 ```
 docs/<course>/
-  index.md          syllabus (also the Canvas syllabus)
+  index.md          syllabus (also the Canvas syllabus); Course Home in CS331 and CS408
+  syllabus.md       syllabus, in CS331 and CS408 only
   canvas.toml       term skeleton, date policies, Canvas module layout
   objectives.md     course learning outcomes
   resources.md      textbook, tools, links

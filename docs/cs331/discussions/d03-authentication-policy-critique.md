@@ -141,5 +141,5 @@ you are entitled to create.
 ## AI disclosure
 
 You may use AI (artificial intelligence) tools. If you do, add a sentence saying which and what for, per the
-[AI policy](../index.md#ai-policy). Parts 1 and 3 require a policy you actually looked at and
+[AI policy](../syllabus.md#ai-policy). Parts 1 and 3 require a policy you actually looked at and
 numbers from a script you actually ran.

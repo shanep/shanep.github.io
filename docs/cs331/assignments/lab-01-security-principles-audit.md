@@ -123,7 +123,7 @@ be true of any system ("they should use encryption"). The evidence has to be abo
 ## AI disclosure
 
 You may use AI (artificial intelligence) tools on this assignment. If you do, add one or two sentences saying which tool and
-what for, per the [AI policy](../index.md#ai-policy).
+what for, per the [AI policy](../syllabus.md#ai-policy).
 
 A caution specific to this lab: an AI tool does not know what happens when *you* log into *your*
 bank. Generic principle-by-principle text is easy to spot and scores badly in row 4 regardless of

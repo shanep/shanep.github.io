@@ -76,15 +76,15 @@ kinds  = ["discussion"]
 
 # ---------------------------------------------------------------------------
 # What this repo calls its files. The directory is a VitePress site as well, so
-# the syllabus is index.md. The two quizzes are not here: they are Canvas
+# index.md is Course Home. The two quizzes are not here: they are Canvas
 # quizzes, listed by id in the modules, and quizzes/*.md only describe them on
 # the website. Their questions stay in Canvas.
 # ---------------------------------------------------------------------------
 
 [layout]
-syllabus = "index.md"
+syllabus = "syllabus.md"
 pages = [
-    "home.md",
+    "index.md",
     "getting-started.md",
     "instructor.md",
     "notes/*.md",

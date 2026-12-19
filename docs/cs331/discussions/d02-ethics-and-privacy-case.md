@@ -121,5 +121,5 @@ details enough that it is not identifiable.
 ## AI disclosure
 
 You may use AI (artificial intelligence) tools. If you do, add a sentence saying which and what for, per the
-[AI policy](../index.md#ai-policy). Part 3's "what would change your mind" is the hardest thing
+[AI policy](../syllabus.md#ai-policy). Part 3's "what would change your mind" is the hardest thing
 in this assignment to outsource and the most valuable thing in it to do yourself.

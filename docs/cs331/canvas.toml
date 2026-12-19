@@ -15,7 +15,7 @@ break_after_week        = 9            # spring break, Mar 15-19 2027
 last_day_of_instruction = 2027-04-30
 finals_start            = 2027-05-03
 finals_end              = 2027-05-07
-# The Assessments table in index.md adds to exactly 550: labs 400 and
+# The Assessments table in syllabus.md adds to exactly 550: labs 400 and
 # discussions 150. There are no quizzes or exams.
 total_points            = 550
 
@@ -70,16 +70,16 @@ kinds  = ["discussion", "reminder"]
 
 # ---------------------------------------------------------------------------
 # What this repo calls its files. This directory is a VitePress site as well as a
-# Canvas course repo, so the syllabus is index.md rather than syllabus.md and the
+# Canvas course repo, so index.md is Course Home, the site's front page, and the
 # weekly overview and lecture notes pages are under notes/.
 # ---------------------------------------------------------------------------
 
 [layout]
-syllabus = "index.md"
+syllabus = "syllabus.md"
 pages = [
     # The pages the Boise State Online shell expects: a front page, the
     # Getting Started module's two pages, and Instructor Information.
-    "home.md",
+    "index.md",
     "getting-started.md",
     "communicating.md",
     "instructor.md",

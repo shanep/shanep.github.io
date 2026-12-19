@@ -184,7 +184,7 @@ One Canvas submission containing your answers to all four steps, numbered to mat
 ## AI disclosure
 
 You may use AI (artificial intelligence) tools on this assignment. If you do, add one or two sentences saying which tool and
-what for, per the [AI policy](../index.md#ai-policy).
+what for, per the [AI policy](../syllabus.md#ai-policy).
 
 The assembly you quote must come from your own Compiler Explorer session, and an AI tool will
 routinely produce a plausible stack layout that does not match what your compiler actually did.

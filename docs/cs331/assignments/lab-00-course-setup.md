@@ -154,7 +154,7 @@ Plain text is fine. No formatting required.
 
 You may use AI (artificial intelligence) tools on this assignment. If you do, add one or two sentences at the end of your
 submission saying which tool you used and what you used it for, per the AI policy in the
-[syllabus](../index.md#ai-policy).
+[syllabus](../syllabus.md#ai-policy).
 
 Note that Step 1 and Step 2 ask for output from *your* machine. An AI tool cannot tell you what
 version of Python you have installed.

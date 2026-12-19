@@ -11,4 +11,4 @@
 
 Email from your BroncoMail account and include your name, student ID (identifier), and course and section
 number. Emails are answered within 24 hours, Monday-Friday, 9:00 am-5:00 pm Mountain Time; the
-[Communication Policy](index.md#communication-policy) has the details.
+[Communication Policy](syllabus.md#communication-policy) has the details.

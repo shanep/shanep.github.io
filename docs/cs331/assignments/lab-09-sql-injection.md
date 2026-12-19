@@ -137,7 +137,7 @@ One Canvas submission containing:
 ## AI disclosure
 
 You may use AI (artificial intelligence) tools on this assignment. If you do, add one or two sentences saying which tool and
-what for, per the [AI policy](../index.md#ai-policy).
+what for, per the [AI policy](../syllabus.md#ai-policy).
 
 An AI tool will hand you a working payload for Step 3 question 2 in about a second. It will not do
 Step 3 question 1 (explaining why the *famous* payload fails against this particular query), and

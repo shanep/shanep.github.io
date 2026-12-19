@@ -99,5 +99,5 @@ Reply to **one** classmate whose incident is different from yours. Do one of the
 ## AI disclosure
 
 You may use AI (artificial intelligence) tools. If you do, add a sentence saying which and what for, per the
-[AI policy](../index.md#ai-policy). Part 1 asks who *you* are, and Part 2 works best from
+[AI policy](../syllabus.md#ai-policy). Part 1 asks who *you* are, and Part 2 works best from
 something you actually know about.

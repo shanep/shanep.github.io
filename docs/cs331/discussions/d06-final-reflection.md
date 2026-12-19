@@ -82,7 +82,7 @@ not.
 ## AI disclosure
 
 You may use AI (artificial intelligence) tools. If you do, add a sentence saying which and what for, per the
-[AI policy](../index.md#ai-policy).
+[AI policy](../syllabus.md#ai-policy).
 
 This one is genuinely about you. An AI tool does not know which lab you found hardest or what you
 believed in January, and this is the one assignment in the course where the honest answer is the

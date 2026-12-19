@@ -26,7 +26,7 @@ Nothing is due. No lab, no discussion.
 
 - Read [9.01 Readings and Lecture Notes](week-09-review-and-catch-up.md) (10 min)
 - If Lab 5 is not in yet, its two-day grace period ends Tuesday, March 9 (see the
-  [Late Work Policy](../index.md#late-work-policy))
+  [Late Work Policy](../syllabus.md#late-work-policy))
 - Work through the review list on the notes page
 
 ## Time Estimate

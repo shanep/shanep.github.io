@@ -120,7 +120,7 @@ apply. Analyze published reporting only. Do not probe, scan, or test any organiz
 ## AI disclosure
 
 You may use AI (artificial intelligence) tools. If you do, add a sentence saying which and what for, per the
-[AI policy](../index.md#ai-policy).
+[AI policy](../syllabus.md#ai-policy).
 
 One caution: AI tools invent incidents and invent details of real ones. **Every factual claim in
 part 1 must be supported by your linked source**, and I check. A confident description of an
