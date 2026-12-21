@@ -480,6 +480,63 @@ html {
   text-align: center;
 }
 
+/* MathJax's own styles, which ../math.ts strips from each formula. */
+.vp-doc mjx-container {
+  direction: ltr;
+}
+
+.vp-doc mjx-container > svg {
+  overflow: visible;
+  min-height: 1px;
+  min-width: 1px;
+}
+
+.vp-doc mjx-container[display="true"] {
+  display: block;
+  text-align: center;
+  margin: 1em 0;
+}
+
+.vp-doc mjx-container path[data-c],
+.vp-doc mjx-container use[data-c] {
+  stroke-width: 3;
+}
+
+.vp-doc mjx-container [data-mml-node="mtable"] > :is(line[data-line], rect[data-frame]) {
+  stroke-width: 70px;
+  fill: none;
+}
+
+.vp-doc mjx-container [data-mml-node="mtable"] > .mjx-dashed {
+  stroke-dasharray: 140;
+}
+
+.vp-doc mjx-container [data-mml-node="mtable"] > .mjx-dotted {
+  stroke-linecap: round;
+  stroke-dasharray: 0, 140;
+}
+
+.vp-doc mjx-container [data-mml-node="mtable"] > g > svg {
+  overflow: visible;
+}
+
+/* The MathML copy is for screen readers only. */
+.vp-doc mjx-assistive-mml {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  clip: rect(1px, 1px, 1px, 1px);
+  padding: 1px 0 0;
+  border: 0;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.vp-doc mjx-assistive-mml[display="block"] {
+  width: 100%;
+}
+
 /* Inline math can't wrap, so a long formula shrinks to the column at 320 px
    instead of making the page scroll sideways (WCAG 1.4.10). */
 .vp-doc mjx-container:not([display]) > svg {

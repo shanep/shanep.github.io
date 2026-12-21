@@ -7,7 +7,7 @@
     "image-size": "^2.0.4",
     "markdown-it-container": "^4.0.0",
     "markdown-it-footnote": "^4.0.0",
-    "markdown-it-mathjax3": "^4.3.2",
+    "markdown-it-mathjax3": "^5.2.0",
     "sharp": "^0.35.5",
     "shiki": "^2.5.0",
     "vitepress": "^1.6.4"
@@ -32,7 +32,10 @@
     "reveal.js": "^6.0.1"
   },
   "overrides": {
-    "vite": "^6.4.3"
+    "vite": "^6.4.3",
+    "vitepress": {
+      "markdown-it-mathjax3": "$markdown-it-mathjax3"
+    }
   },
   "engines": {
     "node": ">=24"

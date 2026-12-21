@@ -206,3 +206,9 @@ its `allowRules`, or the page flashes unstyled.
 for vite 5. The override came in on 2026-10-04 ("Update dependencies to clear the Dependabot
 alerts") to clear the alerts on vite 5.
 Drop it once VitePress 2 is stable and depends on a patched vite itself.
+
+`package.json` also overrides VitePress's `markdown-it-mathjax3` peer range (`^4`) with
+version 5, because version 4 pulls in a `css-what` with open security alerts.
+`docs/.vitepress/math.ts` strips the per-formula `<style>` that version 5 adds, and
+`theme/style.css` holds MathJax's styles instead. Check both when the plugin updates, and
+drop the override once VitePress accepts a patched version.

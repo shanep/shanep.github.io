@@ -9,6 +9,7 @@ import { cvPdf } from './cv-pdf'
 import { inlineCriticalCss } from './critical'
 import { checkFrontmatterLinks, collectFrontmatterLinks } from './frontmatter-links'
 import { imageDimensions, optimizeImages } from './images'
+import { unwrapMath } from './math'
 
 // WCAG AAA (1.4.6) asks for 7:1 text contrast, and even GitHub's
 // high-contrast code themes put some tokens under it (light comments are
@@ -202,6 +203,7 @@ export default defineConfig({
     // chapters need it.
     math: true,
     config: (md) => {
+        unwrapMath(md)
         // Runs on the raw markdown, before anything is parsed, so the section
         // never reaches the page, the outline, or the search index.
         md.core.ruler.before('normalize', 'strip_instructor_sections', (state: any) => {
