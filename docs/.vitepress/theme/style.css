@@ -497,6 +497,18 @@ html {
   margin: 1em 0;
 }
 
+/* A formula MathJax can't parse shows its source in a box. MathJax's red on
+   yellow misses 7:1, so the red is darker, in light and dark mode alike. */
+.vp-doc mjx-container g[data-mml-node="merror"] > g {
+  fill: #8b0000;
+  stroke: #8b0000;
+}
+
+.vp-doc mjx-container g[data-mml-node="merror"] > rect[data-background] {
+  fill: #ffff00;
+  stroke: none;
+}
+
 .vp-doc mjx-container path[data-c],
 .vp-doc mjx-container use[data-c] {
   stroke-width: 3;
