@@ -11,7 +11,7 @@ plugin. The workflow page gets written and approved before any plugin code.
 | T2 | One diagram renderer, `npm run diagrams`   | opus  | medium | local | T1     | landed 7d32d9e            |
 | T3 | P2 diagrams in dark mode on the site       | opus  | medium | local | T2     | landed                    |
 | T4 | Push the site                              | opus  | medium | local | T1-T3  | done                      |
-| T5 | Push the P2 diagrams to Canvas 48194       | opus  | medium | local | T4     | blocked: "not now"        |
+| T5 | Push the P2 diagrams to Canvas 48194       | opus  | medium | local | T4     | done                      |
 | T6 | Phase B: the workflow plugin               | -     | -      | -     | T4     | blocked: its own plan     |
 | T7 | Docs drift agent on the workflow page      | opus  | medium | local | T3     | landed, repo docs only    |
 
@@ -66,6 +66,7 @@ Done. T1 and T2 went out with the later page work.
 
 ## T5: Canvas
 
+Done. The new diagrams went to Canvas on 2026-10-27 (4f2c5e0, a89a855). For a later push,
 `edutools push docs/cs425 --course 48194 --dry-run` first, and ask before the real push.
 
 ## T6: phase B
