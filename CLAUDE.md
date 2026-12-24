@@ -7,8 +7,8 @@
   `git push origin HEAD:master`. If another session landed first, fetch, rebase and push
   again.
 - **The git hooks are the checks.** `.githooks/pre-commit` lints the staged Markdown and
-  `.githooks/pre-push` runs `npm run lint:md` and `npm run docs:build`, the same checks CI
-  runs before it deploys. `npm install` turns them on (the `prepare` script sets
+  `.githooks/pre-push` runs `npm run lint:md` and `npm run docs:build`, the same lint and
+  build CI runs before it deploys. `npm install` turns them on (the `prepare` script sets
   `core.hooksPath`), so do not run the build by hand just before pushing.
   `npm run check` runs everything CI runs (the lint, the build and Lighthouse), for when you
   want the full set without pushing.
@@ -30,7 +30,7 @@ docs/<course>/
   schedule/         modules.json (generated) + a page that renders it
   notes/            lecture notes (Canvas pages)
   assignments/      p0.md, p1.md, ... (Canvas assignments)
-  quizzes/          quiz-*.md (Canvas quizzes; see the quiz format below)
+  quizzes/          quiz-*.md (Canvas quizzes)
   discussions/      Canvas discussion topics
 ```
 
